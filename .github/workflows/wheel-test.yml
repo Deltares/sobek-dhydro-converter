@@ -27,7 +27,7 @@ jobs:
           ref: ${{ inputs.ref || github.ref }}
 
       - name: Set up pixi
-        uses: Deltares-research/github-actions/actions/python-setup/pixi@pixi/v1
+        uses: Deltares-research/github-actions/actions/python-setup/pixi@35542e0d629396ac64162d8a5df6110484009147
         with:
           version: v0.84.2
           environments: dev
