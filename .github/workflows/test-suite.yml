@@ -19,7 +19,7 @@ jobs:
       - name: Set up pixi (${{ matrix.environment }})
         uses: Deltares-research/github-actions/actions/python-setup/pixi@pixi/v1
         with:
-          pixi-version: v0.72.2
+          version: v0.84.2
           environments: ${{ matrix.environment }}
           activate-environment: ${{ matrix.environment }}
           # only write caches on main to save space
