@@ -1,0 +1,68 @@
+name: Deploy MkDocs
+
+permissions:
+  contents: write
+  pages: write
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - '**'  # Match all branches for pull requests
+  release:
+      types:
+        - published
+
+
+jobs:
+  deploy-pr:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # mike requires full history to maintain gh-pages
+
+      - uses: Deltares-research/github-actions/actions/mkdocs-deploy@b655376b4a9c0b0b37f7f730f840f11c7220d1a6
+        with:
+          package-manager: pixi
+          pixi-environments: docs
+          pixi-activate-environment: docs
+          trigger: pr
+          deploy-token: ${{ secrets.GITHUB_TOKEN }}
+
+  deploy-main:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: Deltares-research/github-actions/actions/mkdocs-deploy@b655376b4a9c0b0b37f7f730f840f11c7220d1a6
+        with:
+          package-manager: pixi
+          pixi-environments: docs
+          pixi-activate-environment: docs
+          trigger: main
+          deploy-token: ${{ secrets.GITHUB_TOKEN }}
+
+  deploy-release:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: Deltares-research/github-actions/actions/mkdocs-deploy@b655376b4a9c0b0b37f7f730f840f11c7220d1a6
+        with:
+          package-manager: pixi
+          pixi-environments: docs
+          pixi-activate-environment: docs
+          trigger: release
+          deploy-token: ${{ secrets.GITHUB_TOKEN }}
+          release-tag: ${{ github.event.release.tag_name }}
+          release-prerelease: ${{ github.event.release.prerelease }}

@@ -1,0 +1,64 @@
+name: Release workflow
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_branch:
+        description: "Branch to create release from"
+        required: false
+        default: "main"
+        type: string
+      increment:
+        description: "Version increment type"
+        required: true
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+      prerelease_type:
+        description: "Prerelease type (none for a standard release)"
+        required: false
+        default: "none"
+        type: choice
+        options:
+          - none
+          - alpha
+          - beta
+          - rc
+      draft:
+        description: "Create the GitHub release as a draft"
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+#   wheel-test:
+#     uses: ./.github/workflows/wheel-test.yml
+#     with:
+#       ref: ${{ github.event.inputs.release_branch }}
+
+  release:
+#     needs: wheel-test
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.inputs.release_branch }}
+
+      - name: Bump version, changelog, and GitHub release
+        uses: Deltares-research/github-actions/actions/release/github@b655376b4a9c0b0b37f7f730f840f11c7220d1a6
+        with:
+          release-branch: ${{ github.event.inputs.release_branch }}
+          increment: ${{ github.event.inputs.increment }}
+          prerelease-type: ${{ github.event.inputs.prerelease_type }}
+          draft: ${{ github.event.inputs.draft }}
+          package-manager: pixi
+          pixi-environments: dev
+          pixi-activate-environment: dev
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          build-wheel: true

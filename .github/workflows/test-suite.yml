@@ -1,0 +1,32 @@
+name: tests-suite
+
+on: [push]
+
+permissions:
+  contents: read
+
+jobs:
+  main-package:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [windows-latest]
+        environment: [py311, py312, py313, py314]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up pixi (${{ matrix.environment }})
+        uses: Deltares-research/github-actions/actions/python-setup/pixi@pixi/v1
+        with:
+          pixi-version: v0.72.2
+          environments: ${{ matrix.environment }}
+          activate-environment: ${{ matrix.environment }}
+          # only write caches on main to save space
+          cache-write: ${{ github.event_name == 'push' && github.ref_name == 'main' }}
+
+      - name: Run unit tests
+        run: pixi run -e ${{ matrix.environment }} unit
+
+      - name: Upload coverage reports to Codecov with GitHub Action
+        uses: codecov/codecov-action@v5
