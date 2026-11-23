@@ -51,7 +51,7 @@ jobs:
           ref: ${{ github.event.inputs.release_branch }}
 
       - name: Bump version, changelog, and GitHub release
-        uses: Deltares-research/github-actions/actions/release/github@b655376b4a9c0b0b37f7f730f840f11c7220d1a6
+        uses: Deltares-research/github-actions/actions/release/github@2362f622737db2d19ef48f8bc972a1cb268166b5
         with:
           release-branch: ${{ github.event.inputs.release_branch }}
           increment: ${{ github.event.inputs.increment }}

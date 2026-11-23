@@ -25,7 +25,7 @@ jobs:
         with:
           fetch-depth: 0   # mike requires full history to maintain gh-pages
 
-      - uses: Deltares-research/github-actions/actions/mkdocs-deploy@b655376b4a9c0b0b37f7f730f840f11c7220d1a6
+      - uses: Deltares-research/github-actions/actions/mkdocs-deploy@2362f622737db2d19ef48f8bc972a1cb268166b5 # mkdocs-deploy/v1.1.1
         with:
           package-manager: pixi
           pixi-environments: docs
@@ -41,7 +41,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: Deltares-research/github-actions/actions/mkdocs-deploy@b655376b4a9c0b0b37f7f730f840f11c7220d1a6
+      - uses: Deltares-research/github-actions/actions/mkdocs-deploy@2362f622737db2d19ef48f8bc972a1cb268166b5 # mkdocs-deploy/v1.1.1
         with:
           package-manager: pixi
           pixi-environments: docs
@@ -57,7 +57,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: Deltares-research/github-actions/actions/mkdocs-deploy@b655376b4a9c0b0b37f7f730f840f11c7220d1a6
+      - uses: Deltares-research/github-actions/actions/mkdocs-deploy@2362f622737db2d19ef48f8bc972a1cb268166b5 # mkdocs-deploy/v1.1.1
         with:
           package-manager: pixi
           pixi-environments: docs
