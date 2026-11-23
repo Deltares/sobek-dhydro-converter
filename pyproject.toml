@@ -108,7 +108,7 @@ sobek-dhydro-converter = { path = ".", editable = true }
 
 [tool.pixi.tasks]
 test = { cmd = "pytest", description = "Run all tests" }
-unit = { cmd = "pytest -m unit --cov=sobek_dhydro_converter --cov-report=term-missing --cov-report=xml", description = "Run unit tests with coverage" }
+unit = { cmd = "pytest -m unit --cov=sobek-dhydro-converter --cov-report=term-missing --cov-report=xml", description = "Run unit tests with coverage" }
 integration = { cmd = "pytest -m integration", description = "Run integration tests" }
 e2e = { cmd = "pytest -m e2e", description = "Run end-to-end tests" }
 build-dist = { cmd = "python -m build", description = "Build sdist and wheel" }
