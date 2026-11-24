@@ -3,8 +3,8 @@ import os, sys, math, logging, time, re
 from datetime import datetime
 from osgeo import ogr
 from collections import OrderedDict
-from reader_sobek3.Sobek3Model import Sobek3Model
-from writer_dflowfm.FMModel import FMModel
+from reader_sobek3.models import Sobek3Model
+from writer_dflowfm.models import FMModel
 
 class Sobek32FMConverter:
     ID_STRLENGTH   = 40

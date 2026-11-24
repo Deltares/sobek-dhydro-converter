@@ -3,7 +3,7 @@ import os, configparser, logging
 
 from osgeo import ogr
 from collections import OrderedDict
-from reader_sobek3.Sobek3Model import Sobek3Model
+from reader_sobek3.models import Sobek3Model
 
 class Sobek3Reader:
     """Reads all Sobek3 input files"""

@@ -1,8 +1,8 @@
 import os, shutil, time, logging, re, numpy
 from pathlib import Path
 from collections import defaultdict
-from writer_dflowfm.FMModel import FMModel
-from writer_dflowfm.UgridWriter import UgridWriter
+from writer_dflowfm.models import FMModel
+from writer_dflowfm.ugrid_writer import UgridWriter
 
 
 class FMWriter:

@@ -1,7 +1,7 @@
 import os, sys, time, logging, argparse
-from reader_sobek3.Sobek32FMConverter import Sobek32FMConverter
-from reader_sobek3.Sobek3Reader import Sobek3Reader
-from writer_dflowfm.FMWriter import FMWriter
+from reader_sobek3.converter import Sobek32FMConverter
+from reader_sobek3.reader import Sobek3Reader
+from writer_dflowfm.fm_writer import FMWriter
 from pathlib import Path
 
 
