@@ -1,8 +1,11 @@
-import os, configparser, logging
+import os
+import configparser
+import logging
 
-from osgeo import ogr
 from collections import OrderedDict
-from reader_sobek3.models import Sobek3Model
+
+from src.reader_sobek3.models import Sobek3Model
+
 
 class Sobek3Reader:
     """Reads all Sobek3 input files"""
@@ -87,6 +90,7 @@ class Sobek3Reader:
 
     def file_2_dict(self, file_path):
         dict=OrderedDict()
+        from osgeo import ogr
         ogr.UseExceptions()
         gml = ogr.Open(file_path)
         layer = gml.GetLayer()

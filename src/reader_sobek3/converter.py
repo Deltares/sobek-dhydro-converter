@@ -1,9 +1,12 @@
-import os, sys, math, logging, time, re
-from datetime import datetime
-from osgeo import ogr
+import logging
+import time
+import re
+
 from collections import OrderedDict
-from reader_sobek3.models import Sobek3Model
-from writer_dflowfm.models import FMModel
+
+from src.reader_sobek3.models import Sobek3Model
+from src.writer_dflowfm.models import FMModel
+
 
 class Sobek32FMConverter:
     ID_STRLENGTH   = 40
@@ -327,6 +330,7 @@ class Sobek32FMConverter:
 
     def generate_crossections(self, profiles, branches):
         crosssections = []
+        from osgeo import ogr
         line = ogr.Geometry(ogr.wkbLineString)
         z_values = []
         name = None
@@ -377,6 +381,7 @@ class Sobek32FMConverter:
         for keyvalue in branches.items():
             branch_id = keyvalue[0]
             points    = keyvalue[1][0]
+            from osgeo import ogr
             branch    = ogr.Geometry(ogr.wkbLineString)
             for xy in points:
                 branch.AddPoint(xy[0], xy[1])
@@ -409,6 +414,7 @@ class Sobek32FMConverter:
         offset = 0.0
 
         for i in range(1, line.GetPointCount()):
+            from osgeo import ogr
             p_from = ogr.Geometry(ogr.wkbPoint)
             p      = line.GetPoint(i-1)
             p_from.AddPoint(p[0],p[1])
@@ -433,6 +439,7 @@ class Sobek32FMConverter:
         y = 0.0
         points.append([y,z_values[0]])
         for i in range(1, line.GetPointCount()):
+            from osgeo import ogr
             p_from = ogr.Geometry(ogr.wkbPoint)
             p      = line.GetPoint(i-1)
             p_from.AddPoint(p[0],p[1])

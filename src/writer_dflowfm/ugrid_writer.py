@@ -1,8 +1,10 @@
 import __main__
-import os, sys, math, logging
-from netCDF4 import Dataset
-from collections import OrderedDict
-from datetime import *
+import os
+import logging
+
+import netCDF4 as nc
+
+from datetime import datetime
 
 
 class UgridWriter:
@@ -36,7 +38,7 @@ class UgridWriter:
         # File format:
         outformat = "NETCDF3_CLASSIC"  # "NETCDF4"
         # File where we going to write
-        ncfile = Dataset(output_file, 'w', format=outformat)
+        ncfile = nc.Dataset(output_file, 'w', format=outformat)
 
         # global attributes
         mainscript = os.path.basename(__main__.__file__)

@@ -1,8 +1,12 @@
-import os, sys, time, logging, argparse
-from reader_sobek3.converter import Sobek32FMConverter
-from reader_sobek3.reader import Sobek3Reader
-from writer_dflowfm.fm_writer import FMWriter
+import os
+import logging
+import argparse
+
 from pathlib import Path
+
+from src.reader_sobek3.converter import Sobek32FMConverter
+from src.reader_sobek3.reader import Sobek3Reader
+from src.writer_dflowfm.fm_writer import FMWriter
 
 
 def sobek3_2_fm_converter(input_file, output_dir, generate_2d_grid):

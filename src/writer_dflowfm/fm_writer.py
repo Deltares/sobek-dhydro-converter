@@ -1,8 +1,16 @@
-import os, shutil, time, logging, re, numpy
+import os
+import shutil
+import time
+import logging
+import re
+
+import numpy as np
+
 from pathlib import Path
 from collections import defaultdict
-from writer_dflowfm.models import FMModel
-from writer_dflowfm.ugrid_writer import UgridWriter
+
+from src.writer_dflowfm.models import FMModel
+from src.writer_dflowfm.ugrid_writer import UgridWriter
 
 
 class FMWriter:
@@ -1509,7 +1517,7 @@ class FMWriter:
                             raise Exception
                         outfilehandle.write(line)
                         # Then orientation
-                        if numpy.sign(sobekType) == 1:
+                        if np.sign(sobekType) == 1:
                             orientation = 'positive'
                         else:
                             orientation = 'negative'
