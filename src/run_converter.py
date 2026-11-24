@@ -1,7 +1,6 @@
-import os
-import logging
 import argparse
-
+import logging
+import os
 from pathlib import Path
 
 from src.reader_sobek3.converter import Sobek32FMConverter
@@ -16,23 +15,33 @@ def sobek3_2_fm_converter(input_file, output_dir, generate_2d_grid):
     converter = Sobek32FMConverter()
     fm_model = converter.convert_to_fm_model(sobek3_model, generate_2d_grid)
     writer = FMWriter(fm_model)
-    succeeded = writer.write_all(os.path.dirname(input_file), output_dir, sobek3_to_dflowfm_converter_version)
+    succeeded = writer.write_all(
+        os.path.dirname(input_file), output_dir, sobek3_to_dflowfm_converter_version
+    )
 
 
 if __name__ == '__main__':
     generate_2d_grid = False
 
-    parser = argparse.ArgumentParser(description='Conversion script for SOBEK3 to D-Flow FM models.')
-    parser.add_argument("--inputfile", "-i",
-                        default="",
-                        required=True,
-                        help="Filename including path to the SOBEK3 md1d file",
-                        dest="input_file")
-    parser.add_argument("--outputdir", "-o",
-                        default="",
-                        required=True,
-                        help="Path to a not yet existing directory where the resulting D-Flow FM model will be placed",
-                        dest="output_dir")
+    parser = argparse.ArgumentParser(
+        description='Conversion script for SOBEK3 to D-Flow FM models.'
+    )
+    parser.add_argument(
+        "--inputfile",
+        "-i",
+        default="",
+        required=True,
+        help="Filename including path to the SOBEK3 md1d file",
+        dest="input_file",
+    )
+    parser.add_argument(
+        "--outputdir",
+        "-o",
+        default="",
+        required=True,
+        help="Path to a not yet existing directory where the resulting D-Flow FM model will be placed",
+        dest="output_dir",
+    )
     args = parser.parse_args()
     input_file = Path(args.__dict__["input_file"]).resolve()
     output_dir = Path(args.__dict__["output_dir"]).resolve()
@@ -41,11 +50,13 @@ if __name__ == '__main__':
         os.mkdir(output_dir)
 
     # set up logging to file - see previous section for more details
-    logging.basicConfig(level=logging.DEBUG,
-                        format='%(asctime)s %(name)-12s %(levelname)-8s %(message)s',
-                        datefmt='%m-%d %H:%M',
-                        filename=os.path.join(output_dir, 'sobek3_to_dflowfm.log'),
-                        filemode='w')
+    logging.basicConfig(
+        level=logging.DEBUG,
+        format='%(asctime)s %(name)-12s %(levelname)-8s %(message)s',
+        datefmt='%m-%d %H:%M',
+        filename=os.path.join(output_dir, 'sobek3_to_dflowfm.log'),
+        filemode='w',
+    )
     # define a Handler which writes INFO messages or higher to the sys.stderr
     console = logging.StreamHandler()
     console.setLevel(logging.INFO)

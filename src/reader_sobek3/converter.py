@@ -1,7 +1,6 @@
 import logging
-import time
 import re
-
+import time
 from collections import OrderedDict
 
 from src.reader_sobek3.models import Sobek3Model
@@ -9,25 +8,29 @@ from src.writer_dflowfm.models import FMModel
 
 
 class Sobek32FMConverter:
-    ID_STRLENGTH   = 40
+    ID_STRLENGTH = 40
     LONG_STRLENGTH = 80
 
     def __init__(self):
         return
 
-    def convert_to_fm_model(self, sobek3_model = Sobek3Model(), generate_2d_grid = False):
+    def convert_to_fm_model(self, sobek3_model=Sobek3Model(), generate_2d_grid=False):
         logger = logging.getLogger('converter')
         logger.info('Converting ...')
-        fm_model              = FMModel()
-        fm_model.runid        = sobek3_model.runid
-        fm_model.file_names   = sobek3_model.file_names
-        fm_model.networkdata  = self.generate_networkdata(sobek3_model)
+        fm_model = FMModel()
+        fm_model.runid = sobek3_model.runid
+        fm_model.file_names = sobek3_model.file_names
+        fm_model.networkdata = self.generate_networkdata(sobek3_model)
         fm_model.boundarydata = self.generate_boundarydata(sobek3_model)
-        fm_model.lateraldata  = self.generate_lateraldata(sobek3_model)
-        fm_model.keyvalue     = self.generate_keyvalue(sobek3_model)
+        fm_model.lateraldata = self.generate_lateraldata(sobek3_model)
+        fm_model.keyvalue = self.generate_keyvalue(sobek3_model)
         if generate_2d_grid:
-            fm_model.griddata      = self.generate_2dmesh_data(fm_model.networkdata["geom_x"], fm_model.networkdata["geom_y"])
-            fm_model.crosssections = self.generate_crossections(fm_model.profiles, fm_model.network)
+            fm_model.griddata = self.generate_2dmesh_data(
+                fm_model.networkdata["geom_x"], fm_model.networkdata["geom_y"]
+            )
+            fm_model.crosssections = self.generate_crossections(
+                fm_model.profiles, fm_model.network
+            )
         return fm_model
 
     # generate network and 1d mesh
@@ -62,30 +65,38 @@ class Sobek32FMConverter:
         networkdata["edge_branch_offset"] = []
 
         # Temporary dictionary to store the id number of the nodes and branches
-        node_indexes    = OrderedDict()
-        fromToNodes     = OrderedDict()
+        node_indexes = OrderedDict()
+        fromToNodes = OrderedDict()
 
-        #parse nodes
+        # parse nodes
         for i in range(1, sobek3_model.nnodes + 1):
-            section   = "Node" + str(i)
-            networkdata["node_ids"].append(self.str2chars(sobek3_model.network_config[section]["id"], self.ID_STRLENGTH))
+            section = "Node" + str(i)
+            networkdata["node_ids"].append(
+                self.str2chars(
+                    sobek3_model.network_config[section]["id"], self.ID_STRLENGTH
+                )
+            )
             node_indexes[sobek3_model.network_config[section]["id"]] = i
             if "name" in sobek3_model.network_config[section]:
                 name = sobek3_model.network_config[section]["name"]
-                networkdata["node_longnames"].append(self.str2chars(name, self.LONG_STRLENGTH))
+                networkdata["node_longnames"].append(
+                    self.str2chars(name, self.LONG_STRLENGTH)
+                )
             else:
                 name = sobek3_model.network_config[section]["id"]
-                networkdata["node_longnames"].append(self.str2chars("longname_" + name, self.LONG_STRLENGTH))
+                networkdata["node_longnames"].append(
+                    self.str2chars("longname_" + name, self.LONG_STRLENGTH)
+                )
             networkdata["node_names"].append(self.str2chars(name, self.ID_STRLENGTH))
             networkdata["node_x"].append(sobek3_model.network_config[section]["x"])
             networkdata["node_y"].append(sobek3_model.network_config[section]["y"])
             networkdata["node_indexes"].append(i)
 
-        #parse branches
+        # parse branches
         for i in range(1, sobek3_model.nbranches + 1):
-            section   = "Branch" + str(i)
+            section = "Branch" + str(i)
             branch_id = sobek3_model.network_config[section]["id"]
-            n_points   = int(sobek3_model.network_config[section]["gridPointsCount"])
+            n_points = int(sobek3_model.network_config[section]["gridPointsCount"])
             node_offset_previous = 0
 
             # points = value[0]
@@ -93,17 +104,23 @@ class Sobek32FMConverter:
 
             if int(n_points) < 2:
                 continue
-            
-            sobek3_model.network_config[section]["gridPointOffsets"] = re.sub(' +', ' ', sobek3_model.network_config[section]["gridPointOffsets"])
-            gp_offsets = list(sobek3_model.network_config[section]["gridPointOffsets"].split(' '))
-            gp_ids     = list(sobek3_model.network_config[section]["gridPointIds"].split(';'))
-            length     = float(gp_offsets[-1]) - float(gp_offsets[0])
-            geometry   = sobek3_model.network_config[section]["geometry"]
+
+            sobek3_model.network_config[section]["gridPointOffsets"] = re.sub(
+                ' +', ' ', sobek3_model.network_config[section]["gridPointOffsets"]
+            )
+            gp_offsets = list(
+                sobek3_model.network_config[section]["gridPointOffsets"].split(' ')
+            )
+            gp_ids = list(
+                sobek3_model.network_config[section]["gridPointIds"].split(';')
+            )
+            length = float(gp_offsets[-1]) - float(gp_offsets[0])
+            geometry = sobek3_model.network_config[section]["geometry"]
             if geometry.find('LINESTRING') == -1:
                 assert True, "Keyword 'LINESTRING' not found in geometry"
             else:
                 start_index = geometry.find('(')
-                end_index   = geometry.find(')')
+                end_index = geometry.find(')')
                 geometry = geometry[geometry.find('(') + 1 : geometry.find(')')]
                 gp_xy = list(geometry.split(','))
                 networkdata["geom_node_count"].append(len(gp_xy))
@@ -119,38 +136,53 @@ class Sobek32FMConverter:
             if gp_ids[-1] not in networkdata["node_ids"]:
                 assert True, "End point of branch not in node list"
 
-            #save branches
+            # save branches
             networkdata["branch_ids"].append(branch_id)
-            networkdata["branch_names"].append(self.str2chars(branch_id,self.ID_STRLENGTH))
-            networkdata["branch_longnames"].append(self.str2chars(branch_id,self.LONG_STRLENGTH))
-            networkdata["branch_order"].append(sobek3_model.network_config[section]["order"])
+            networkdata["branch_names"].append(
+                self.str2chars(branch_id, self.ID_STRLENGTH)
+            )
+            networkdata["branch_longnames"].append(
+                self.str2chars(branch_id, self.LONG_STRLENGTH)
+            )
+            networkdata["branch_order"].append(
+                sobek3_model.network_config[section]["order"]
+            )
             networkdata["branch_ngeometrypoints"].append(n_points)
             networkdata["branch_length"].append(length)
-            networkdata["edge_node"].append([node_indexes[sobek3_model.network_config[section]["fromNode"]], node_indexes[sobek3_model.network_config[section]["toNode"]]])
+            networkdata["edge_node"].append(
+                [
+                    node_indexes[sobek3_model.network_config[section]["fromNode"]],
+                    node_indexes[sobek3_model.network_config[section]["toNode"]],
+                ]
+            )
             networkdata["branch_indexes"].append(i)
 
-            idindex_previous = 0 # index to point before the current mesh edge
-            idindex          = 0 # index to point after  the current mesh edge
-            fromNode         = sobek3_model.network_config[section]["fromNode"]
-            toNode           = sobek3_model.network_config[section]["toNode"]
+            idindex_previous = 0  # index to point before the current mesh edge
+            idindex = 0  # index to point after  the current mesh edge
+            fromNode = sobek3_model.network_config[section]["fromNode"]
+            toNode = sobek3_model.network_config[section]["toNode"]
             for j in range(0, n_points):
                 # update idindex_previous, reset idindex
                 idindex_previous = idindex
-                idindex          = 0
+                idindex = 0
                 # idchar (character representation of point_id) is used to check whether this point already exists
                 idchar = self.str2chars(gp_ids[j], self.ID_STRLENGTH)
 
                 # j=0: if fromNode already exists, refer to it, else add it to the fromToNodes-list
-                if j==0:
+                if j == 0:
                     if fromNode in fromToNodes:
-                        idindex = networkdata["point_ids"].index(fromToNodes[fromNode]) + 1
+                        idindex = (
+                            networkdata["point_ids"].index(fromToNodes[fromNode]) + 1
+                        )
                     else:
                         fromToNodes[fromNode] = idchar
 
                 # j=j_max: if toNode already exists, refer to it, else add it to the fromToNodes-list
-                if j==n_points-1:
+                if j == n_points - 1:
                     if toNode in fromToNodes:
-                        idindex = networkdata["point_ids"].index(fromToNodes[toNode]) + 1
+                        idindex = (
+                            networkdata["point_ids"].index(fromToNodes[toNode]) + 1
+                        )
                     else:
                         fromToNodes[toNode] = idchar
 
@@ -162,88 +194,98 @@ class Sobek32FMConverter:
                         iadd = 0
                         while idchar in networkdata["point_ids"]:
                             iadd += 1
-                            newname = gp_ids[j] +'(' + str(iadd) + ')'
-                            idchar  = self.str2chars(newname, self.ID_STRLENGTH)
-                        logger.warning('Grid point id "' + gp_ids[j] + '" is not unique. Renaming duplicate occurrence to "' + newname + '".')
+                            newname = gp_ids[j] + '(' + str(iadd) + ')'
+                            idchar = self.str2chars(newname, self.ID_STRLENGTH)
+                        logger.warning(
+                            'Grid point id "'
+                            + gp_ids[j]
+                            + '" is not unique. Renaming duplicate occurrence to "'
+                            + newname
+                            + '".'
+                        )
                         gp_ids[j] = newname
                         # Leave idindex zero (new point)
                     networkdata["point_ids"].append(idchar)
                     idindex = networkdata["point_ids"].index(idchar) + 1
-                    networkdata["point_longnames"].append(self.str2chars("long_" + gp_ids[j], self.LONG_STRLENGTH))
+                    networkdata["point_longnames"].append(
+                        self.str2chars("long_" + gp_ids[j], self.LONG_STRLENGTH)
+                    )
                     networkdata["point_branch_id"].append(i)
                     networkdata["point_branch_offset"].append(gp_offsets[j])
 
                 if j > 0:
                     networkdata["edge_point"].append([idindex_previous, idindex])
                     networkdata["edge_branch_id"].append(i)
-                    networkdata["edge_branch_offset"].append((node_offset_previous + float(gp_offsets[j]))/2.0)
+                    networkdata["edge_branch_offset"].append(
+                        (node_offset_previous + float(gp_offsets[j])) / 2.0
+                    )
                     node_offset_previous = float(gp_offsets[j])
 
         return networkdata
-
-
-
 
     # generate boundary data
     def generate_boundarydata(self, sobek3_model):
         boundarydata = {}
         boundarydata["node_ids"] = []
-        boundarydata["types"]    = []
+        boundarydata["types"] = []
 
-        bnd_type_converter = {
-            1: "waterlevelbnd",
-            2: "dischargebnd"
-            }
-        #parse boundaries
+        bnd_type_converter = {1: "waterlevelbnd", 2: "dischargebnd"}
+        # parse boundaries
         for i in range(1, sobek3_model.nbounds + 1):
-            section   = "Boundary" + str(i)
-            boundarydata["node_ids"].append(sobek3_model.bndloc_config[section]["nodeId"])
-            type =int(sobek3_model.bndloc_config[section]["type"])
+            section = "Boundary" + str(i)
+            boundarydata["node_ids"].append(
+                sobek3_model.bndloc_config[section]["nodeId"]
+            )
+            type = int(sobek3_model.bndloc_config[section]["type"])
             boundarydata["types"].append(bnd_type_converter.get(type))
         return boundarydata
-
-
-
 
     # generate boundary data
     def generate_lateraldata(self, sobek3_model):
         lateraldata = {}
-        lateraldata["ids"]    = []
-        lateraldata["branch_ids"]  = []
-        lateraldata["chainages"]    = []
+        lateraldata["ids"] = []
+        lateraldata["branch_ids"] = []
+        lateraldata["chainages"] = []
 
-        #parse laterals
+        # parse laterals
         for i in range(1, sobek3_model.nlaterals + 1):
-            section   = "LateralDischarge" + str(i)
+            section = "LateralDischarge" + str(i)
             lateraldata["ids"].append(sobek3_model.lat_config[section]["id"])
-            lateraldata["branch_ids"].append(sobek3_model.lat_config[section]["branchid"])
-            lateraldata["chainages"].append(sobek3_model.lat_config[section]["chainage"])
+            lateraldata["branch_ids"].append(
+                sobek3_model.lat_config[section]["branchid"]
+            )
+            lateraldata["chainages"].append(
+                sobek3_model.lat_config[section]["chainage"]
+            )
         return lateraldata
-
-
-
 
     # generate keyvalue pairs
     def generate_keyvalue(self, sobek3_model):
         keyvalue = {}
 
-        startDate         = sobek3_model.md1d_config["Time1"]["StartTime"] # 2017-08-29 00:00:00 # yyyy-MM-dd HH:mm:ss
-        startDate_        = time.strptime(startDate[:10] + " 00:00:00", '%Y-%m-%d %H:%M:%S')
-        startDate_sec     = time.mktime(startDate_)
-        startDateTime     = sobek3_model.md1d_config["Time1"]["StartTime"] # 2017-08-29 00:00:00 # yyyy-MM-dd HH:mm:ss
-        startDateTime_    = time.strptime(startDateTime, '%Y-%m-%d %H:%M:%S')
+        startDate = sobek3_model.md1d_config["Time1"][
+            "StartTime"
+        ]  # 2017-08-29 00:00:00 # yyyy-MM-dd HH:mm:ss
+        startDate_ = time.strptime(startDate[:10] + " 00:00:00", '%Y-%m-%d %H:%M:%S')
+        startDate_sec = time.mktime(startDate_)
+        startDateTime = sobek3_model.md1d_config["Time1"][
+            "StartTime"
+        ]  # 2017-08-29 00:00:00 # yyyy-MM-dd HH:mm:ss
+        startDateTime_ = time.strptime(startDateTime, '%Y-%m-%d %H:%M:%S')
         startDateTime_sec = time.mktime(startDateTime_)
         # startDate         = datetime(*startDateTime_[0:6])
-        stopDateTime      = sobek3_model.md1d_config["Time1"]["StopTime"] # 2017-08-29 00:00:00 # yyyy-MM-dd HH:mm:ss
-        stopDateTime_     = time.strptime(stopDateTime, '%Y-%m-%d %H:%M:%S')
-        stopDateTime_sec  = time.mktime(stopDateTime_)
+        stopDateTime = sobek3_model.md1d_config["Time1"][
+            "StopTime"
+        ]  # 2017-08-29 00:00:00 # yyyy-MM-dd HH:mm:ss
+        stopDateTime_ = time.strptime(stopDateTime, '%Y-%m-%d %H:%M:%S')
+        stopDateTime_sec = time.mktime(stopDateTime_)
 
         # Refdate
         keyvalue["RefDate"] = time.strftime('%Y%m%d', startDate_)
 
         # TStart
         keyvalue["TStart"] = str(startDateTime_sec - startDate_sec)
-        
+
         # TStop
         keyvalue["TStop"] = str(stopDateTime_sec - startDate_sec)
 
@@ -254,53 +296,70 @@ class Sobek32FMConverter:
             keyvalue["DtUser"] = sobek3_model.md1d_config["Time1"]["HISOutputTimeStep"]
         else:
             # Assume that the depriciated keyword OutTimeStepStructures is used
-            keyvalue["DtUser"] = sobek3_model.md1d_config["Time1"]["OutTimeStepStructures"]
+            keyvalue["DtUser"] = sobek3_model.md1d_config["Time1"][
+                "OutTimeStepStructures"
+            ]
 
         # HisInterval
         if "HISOutputTimeStep" in sobek3_model.md1d_config["Time1"]:
-            keyvalue["HisInterval"] = sobek3_model.md1d_config["Time1"]["HISOutputTimeStep"]
+            keyvalue["HisInterval"] = sobek3_model.md1d_config["Time1"][
+                "HISOutputTimeStep"
+            ]
         else:
             # Assume that the depriciated keyword OutTimeStepStructures is used
-            keyvalue["HisInterval"] = sobek3_model.md1d_config["Time1"]["OutTimeStepStructures"]
+            keyvalue["HisInterval"] = sobek3_model.md1d_config["Time1"][
+                "OutTimeStepStructures"
+            ]
 
         # MapInterval
         if "MapOutputTimeStep" in sobek3_model.md1d_config["Time1"]:
-            keyvalue["MapInterval"] = sobek3_model.md1d_config["Time1"]["MapOutputTimeStep"]
+            keyvalue["MapInterval"] = sobek3_model.md1d_config["Time1"][
+                "MapOutputTimeStep"
+            ]
         else:
             # Assume that the depriciated keyword OutTimeStepGridPoints is used
-            keyvalue["MapInterval"] = sobek3_model.md1d_config["Time1"]["OutTimeStepGridPoints"]
+            keyvalue["MapInterval"] = sobek3_model.md1d_config["Time1"][
+                "OutTimeStepGridPoints"
+            ]
 
         # GlobalValues
         if "UseInitialWaterDepth" in sobek3_model.md1d_config["GlobalValues1"]:
-            keyvalue["UseInitialWaterDepth"] = sobek3_model.md1d_config["GlobalValues1"]["UseInitialWaterDepth"]
+            keyvalue["UseInitialWaterDepth"] = sobek3_model.md1d_config[
+                "GlobalValues1"
+            ]["UseInitialWaterDepth"]
         else:
             keyvalue["UseInitialWaterDepth"] = 0
         if "InitialWaterLevel" in sobek3_model.md1d_config["GlobalValues1"]:
-            keyvalue["InitialWaterLevel"] = sobek3_model.md1d_config["GlobalValues1"]["InitialWaterLevel"]
+            keyvalue["InitialWaterLevel"] = sobek3_model.md1d_config["GlobalValues1"][
+                "InitialWaterLevel"
+            ]
         if "InitialWaterDepth" in sobek3_model.md1d_config["GlobalValues1"]:
-            keyvalue["InitialWaterDepth"] = sobek3_model.md1d_config["GlobalValues1"]["InitialWaterDepth"]
+            keyvalue["InitialWaterDepth"] = sobek3_model.md1d_config["GlobalValues1"][
+                "InitialWaterDepth"
+            ]
         if "InitialDischarge" in sobek3_model.md1d_config["GlobalValues1"]:
-            keyvalue["InitialDischarge"] = sobek3_model.md1d_config["GlobalValues1"]["InitialDischarge"]
+            keyvalue["InitialDischarge"] = sobek3_model.md1d_config["GlobalValues1"][
+                "InitialDischarge"
+            ]
 
         # TranistionHeight
         if "TransitionHeightSD" in sobek3_model.md1d_config["AdvancedOptions1"]:
-            keyvalue["leveeTransitionHeight"] = sobek3_model.md1d_config["AdvancedOptions1"]["TransitionHeightSD"]
-
+            keyvalue["leveeTransitionHeight"] = sobek3_model.md1d_config[
+                "AdvancedOptions1"
+            ]["TransitionHeightSD"]
 
         return keyvalue
 
-
-
     def generate_2dmesh_data(self, geom_x, geom_y):
 
-        #just generate a west and east cell of the area for running the model
-        min_x    = min(geom_x)
-        max_x    = max(geom_x)
-        delta_x  = (max_x - min_x) * 0.5
+        # just generate a west and east cell of the area for running the model
+        min_x = min(geom_x)
+        max_x = max(geom_x)
+        delta_x = (max_x - min_x) * 0.5
         middle_x = min_x + delta_x
-        min_y    = min(geom_y)
-        max_y    = max(geom_y)
-        delta_y  = max_y - min_y
+        min_y = min(geom_y)
+        max_y = max(geom_y)
+        delta_y = max_y - min_y
 
         # generate extend as one cell
         grid = {}
@@ -317,9 +376,31 @@ class Sobek32FMConverter:
 
         grid["node_x"].extend([min_x, min_x, middle_x, middle_x, max_x, max_x])
         grid["node_y"].extend([min_y, max_y, min_y, min_y, min_y, max_y])
-        grid["edge_node"].extend([[1, 2],[2, 4],[4, 3],[3, 1],[3,5],[5,6],[6,4]])
-        grid["edge_x"].extend([min_x, min_x + (0.5 * delta_x), max_x, min_x + (0.5 * delta_x),min_x + (1.5 * delta_x),max_x,min_x + (1.5 * delta_x)])
-        grid["edge_y"].extend([min_y + (0.5 * delta_y), max_y, min_y + (0.5 * delta_y), min_y,min_y, min_y + (0.5 * delta_y), max_y])
+        grid["edge_node"].extend(
+            [[1, 2], [2, 4], [4, 3], [3, 1], [3, 5], [5, 6], [6, 4]]
+        )
+        grid["edge_x"].extend(
+            [
+                min_x,
+                min_x + (0.5 * delta_x),
+                max_x,
+                min_x + (0.5 * delta_x),
+                min_x + (1.5 * delta_x),
+                max_x,
+                min_x + (1.5 * delta_x),
+            ]
+        )
+        grid["edge_y"].extend(
+            [
+                min_y + (0.5 * delta_y),
+                max_y,
+                min_y + (0.5 * delta_y),
+                min_y,
+                min_y,
+                min_y + (0.5 * delta_y),
+                max_y,
+            ]
+        )
         grid["face_node"].append([3, 5, 6, 7])
         grid["face_x"].append(min_x + (0.5 * delta_x))
         grid["face_x"].append(min_x + (1.5 * delta_x))
@@ -331,6 +412,7 @@ class Sobek32FMConverter:
     def generate_crossections(self, profiles, branches):
         crosssections = []
         from osgeo import ogr
+
         line = ogr.Geometry(ogr.wkbLineString)
         z_values = []
         name = None
@@ -343,27 +425,28 @@ class Sobek32FMConverter:
 
             if name != value[8]:
 
-                #get cs
+                # get cs
                 if line.GetPointCount() <= 1:
-                    print(str(name) + " has not enough points to construct a cross-section")
+                    print(
+                        str(name)
+                        + " has not enough points to construct a cross-section"
+                    )
                 else:
-                    cs = self.get_yz_cs(name,line,z_values, branches)
+                    cs = self.get_yz_cs(name, line, z_values, branches)
                     if cs is not None:
                         crosssections.append(cs)
                         i_cs += 1
 
-                        #if i_cs > 100: return crosssections
+                        # if i_cs > 100: return crosssections
 
-
-                #new cs
+                # new cs
                 line = ogr.Geometry(ogr.wkbLineString)
                 z_values = []
                 name = value[8]
 
-
             point = value[0][0]
             x, y, z = point
-            line.AddPoint(x,y)
+            line.AddPoint(x, y)
             z_values.append(z)
 
         if name is not None:
@@ -380,9 +463,10 @@ class Sobek32FMConverter:
 
         for keyvalue in branches.items():
             branch_id = keyvalue[0]
-            points    = keyvalue[1][0]
+            points = keyvalue[1][0]
             from osgeo import ogr
-            branch    = ogr.Geometry(ogr.wkbLineString)
+
+            branch = ogr.Geometry(ogr.wkbLineString)
             for xy in points:
                 branch.AddPoint(xy[0], xy[1])
 
@@ -390,8 +474,8 @@ class Sobek32FMConverter:
                 continue
 
             if branch.Intersects(cs_line):
-                point     = branch.Intersection(cs_line)
-                offset    = self.get_offset(branch, point)
+                point = branch.Intersection(cs_line)
+                offset = self.get_offset(branch, point)
                 yz_values = self.get_yz_values(cs_line, z_values)
                 return [name, branch_id, offset, yz_values]
 
@@ -399,15 +483,15 @@ class Sobek32FMConverter:
         return None
 
     def get_point_id(self, point):
-        x,y = point
+        x, y = point
         return str("%.0f" % float(x)) + "_" + str("%.0f" % float(y))
 
-    def str2chars(self,str,size):
+    def str2chars(self, str, size):
         chars = list(str)
         if len(chars) > size:
             chars = chars[:size]
         elif len(chars) < size:
-            chars.extend(list(' '* (size - len(chars))))
+            chars.extend(list(' ' * (size - len(chars))))
         return chars
 
     def get_offset(self, line, geom):
@@ -415,18 +499,19 @@ class Sobek32FMConverter:
 
         for i in range(1, line.GetPointCount()):
             from osgeo import ogr
-            p_from = ogr.Geometry(ogr.wkbPoint)
-            p      = line.GetPoint(i-1)
-            p_from.AddPoint(p[0],p[1])
-            p_to = ogr.Geometry(ogr.wkbPoint)
-            p    = line.GetPoint(i)
-            p_to.AddPoint(p[0],p[1])
-            distance = p_from.Distance(p_to)
-            segment  = ogr.Geometry(ogr.wkbLineString)
-            segment.AddPoint(p_from.GetX(),p_from.GetY())
-            segment.AddPoint(p_to.GetX(),p_to.GetY())
 
-            if(segment.Distance(geom) < 0.001):
+            p_from = ogr.Geometry(ogr.wkbPoint)
+            p = line.GetPoint(i - 1)
+            p_from.AddPoint(p[0], p[1])
+            p_to = ogr.Geometry(ogr.wkbPoint)
+            p = line.GetPoint(i)
+            p_to.AddPoint(p[0], p[1])
+            distance = p_from.Distance(p_to)
+            segment = ogr.Geometry(ogr.wkbLineString)
+            segment.AddPoint(p_from.GetX(), p_from.GetY())
+            segment.AddPoint(p_to.GetX(), p_to.GetY())
+
+            if segment.Distance(geom) < 0.001:
                 offset += p_from.Distance(geom)
                 return offset
 
@@ -434,19 +519,20 @@ class Sobek32FMConverter:
 
         return -1.0
 
-    def get_yz_values(self, line,z_values):
+    def get_yz_values(self, line, z_values):
         points = []
         y = 0.0
-        points.append([y,z_values[0]])
+        points.append([y, z_values[0]])
         for i in range(1, line.GetPointCount()):
             from osgeo import ogr
+
             p_from = ogr.Geometry(ogr.wkbPoint)
-            p      = line.GetPoint(i-1)
-            p_from.AddPoint(p[0],p[1])
+            p = line.GetPoint(i - 1)
+            p_from.AddPoint(p[0], p[1])
             p_to = ogr.Geometry(ogr.wkbPoint)
-            p    = line.GetPoint(i)
-            p_to.AddPoint(p[0],p[1])
+            p = line.GetPoint(i)
+            p_to.AddPoint(p[0], p[1])
             distance = p_from.Distance(p_to)
-            y       += distance
+            y += distance
             points.append([y, z_values[i]])
         return points

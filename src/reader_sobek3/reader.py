@@ -1,7 +1,6 @@
-import os
 import configparser
 import logging
-
+import os
 from collections import OrderedDict
 
 from src.reader_sobek3.models import Sobek3Model
@@ -14,7 +13,7 @@ class Sobek3Reader:
     input_dir = ''
     grid_file = ''
 
-    def read_all(self, input_file):   # path directory files
+    def read_all(self, input_file):  # path directory files
         logger = logging.getLogger('sobek3Reader')
         logger.info('Reading Sobek files ...')
         self.input_dir = os.path.dirname(input_file)
@@ -29,58 +28,107 @@ class Sobek3Reader:
         model.md1d_config.read(tmp_md1d)
         os.remove(tmp_md1d)
 
-        model.file_names["network"]           = os.path.join(self.input_dir, model.md1d_config["Files1"]["networkFile"])
-        model.file_names["bound_loc"]         = os.path.join(self.input_dir, model.md1d_config["Files1"]["boundLocFile"])
-        model.file_names["bound_def"]         = os.path.join(self.input_dir, model.md1d_config["Files1"]["boundCondFile"])
-        model.file_names["cross_loc"]         = os.path.join(self.input_dir, model.md1d_config["Files1"]["crossLocFile"])
-        model.file_names["cross_def"]         = os.path.join(self.input_dir, model.md1d_config["Files1"]["crossDefFile"])
-        model.file_names["roughness"]         = os.path.join(self.input_dir, model.md1d_config["Files1"]["roughnessFile"])
-        model.file_names["structure"]         = os.path.join(self.input_dir, model.md1d_config["Files1"]["structureFile"])
-        model.file_names["laterals"]          = os.path.join(self.input_dir, model.md1d_config["Files1"]["latDischargeLocFile"])
-        model.file_names["observationpoints"] = os.path.join(self.input_dir, model.md1d_config["Files1"]["obsPointsFile"])
+        model.file_names["network"] = os.path.join(
+            self.input_dir, model.md1d_config["Files1"]["networkFile"]
+        )
+        model.file_names["bound_loc"] = os.path.join(
+            self.input_dir, model.md1d_config["Files1"]["boundLocFile"]
+        )
+        model.file_names["bound_def"] = os.path.join(
+            self.input_dir, model.md1d_config["Files1"]["boundCondFile"]
+        )
+        model.file_names["cross_loc"] = os.path.join(
+            self.input_dir, model.md1d_config["Files1"]["crossLocFile"]
+        )
+        model.file_names["cross_def"] = os.path.join(
+            self.input_dir, model.md1d_config["Files1"]["crossDefFile"]
+        )
+        model.file_names["roughness"] = os.path.join(
+            self.input_dir, model.md1d_config["Files1"]["roughnessFile"]
+        )
+        model.file_names["structure"] = os.path.join(
+            self.input_dir, model.md1d_config["Files1"]["structureFile"]
+        )
+        model.file_names["laterals"] = os.path.join(
+            self.input_dir, model.md1d_config["Files1"]["latDischargeLocFile"]
+        )
+        model.file_names["observationpoints"] = os.path.join(
+            self.input_dir, model.md1d_config["Files1"]["obsPointsFile"]
+        )
         model.file_names["observationcrosssections"] = ""
-        if "initialWaterLevelFile" in model.md1d_config["Files1"] and str(model.md1d_config["Files1"]["initialWaterLevelFile"]).strip() != "":
-            model.file_names["iniwaterlevel"]     = os.path.join(self.input_dir, model.md1d_config["Files1"]["initialWaterLevelFile"])
-        if "initialWaterDepthFile" in model.md1d_config["Files1"] and str(model.md1d_config["Files1"]["initialWaterDepthFile"]).strip() != "":
-            model.file_names["iniwaterdepth"]     = os.path.join(self.input_dir, model.md1d_config["Files1"]["initialWaterDepthFile"])
-        if "initialDischargeFile" in model.md1d_config["Files1"] and str(model.md1d_config["Files1"]["initialDischargeFile"]).strip() != "":
-            model.file_names["inidischarge"]      = os.path.join(self.input_dir, model.md1d_config["Files1"]["initialDischargeFile"])
-        if "initialSalinityFile" in model.md1d_config["Files1"] and str(model.md1d_config["Files1"]["initialSalinityFile"]).strip() != "":
-            model.file_names["inisalinity"]       = os.path.join(self.input_dir, model.md1d_config["Files1"]["initialSalinityFile"])
-        if "initialTemperatureFile" in model.md1d_config["Files1"] and str(model.md1d_config["Files1"]["initialTemperatureFile"]).strip() != "":
-            model.file_names["initemperature"]    = os.path.join(self.input_dir, model.md1d_config["Files1"]["initialTemperatureFile"])
+        if (
+            "initialWaterLevelFile" in model.md1d_config["Files1"]
+            and str(model.md1d_config["Files1"]["initialWaterLevelFile"]).strip() != ""
+        ):
+            model.file_names["iniwaterlevel"] = os.path.join(
+                self.input_dir, model.md1d_config["Files1"]["initialWaterLevelFile"]
+            )
+        if (
+            "initialWaterDepthFile" in model.md1d_config["Files1"]
+            and str(model.md1d_config["Files1"]["initialWaterDepthFile"]).strip() != ""
+        ):
+            model.file_names["iniwaterdepth"] = os.path.join(
+                self.input_dir, model.md1d_config["Files1"]["initialWaterDepthFile"]
+            )
+        if (
+            "initialDischargeFile" in model.md1d_config["Files1"]
+            and str(model.md1d_config["Files1"]["initialDischargeFile"]).strip() != ""
+        ):
+            model.file_names["inidischarge"] = os.path.join(
+                self.input_dir, model.md1d_config["Files1"]["initialDischargeFile"]
+            )
+        if (
+            "initialSalinityFile" in model.md1d_config["Files1"]
+            and str(model.md1d_config["Files1"]["initialSalinityFile"]).strip() != ""
+        ):
+            model.file_names["inisalinity"] = os.path.join(
+                self.input_dir, model.md1d_config["Files1"]["initialSalinityFile"]
+            )
+        if (
+            "initialTemperatureFile" in model.md1d_config["Files1"]
+            and str(model.md1d_config["Files1"]["initialTemperatureFile"]).strip() != ""
+        ):
+            model.file_names["initemperature"] = os.path.join(
+                self.input_dir, model.md1d_config["Files1"]["initialTemperatureFile"]
+            )
 
         # Convert network file to ini file with unique section names
         tmp_network = os.path.join(self.input_dir, "TMPnetwork.ini")
-        self.prepare_inifile(model.file_names.get("network"), tmp_network, model.network_sections)
+        self.prepare_inifile(
+            model.file_names.get("network"), tmp_network, model.network_sections
+        )
         model.network_config = configparser.ConfigParser()
         model.network_config.read(tmp_network)
         os.remove(tmp_network)
 
         # Convert BoundaryLocations file to ini file with unique section names
         tmp_bndloc = os.path.join(self.input_dir, "TMPBoundaryLocations.ini")
-        self.prepare_inifile(model.file_names.get("bound_loc"), tmp_bndloc, model.bndloc_sections)
+        self.prepare_inifile(
+            model.file_names.get("bound_loc"), tmp_bndloc, model.bndloc_sections
+        )
         model.bndloc_config = configparser.ConfigParser()
         model.bndloc_config.read(tmp_bndloc)
         os.remove(tmp_bndloc)
 
         # Convert Laterals file to ini file with unique section names
         tmp_latloc = os.path.join(self.input_dir, "TMPLateralLocations.ini")
-        self.prepare_inifile(model.file_names.get("laterals"), tmp_latloc, model.lat_sections)
+        self.prepare_inifile(
+            model.file_names.get("laterals"), tmp_latloc, model.lat_sections
+        )
         model.lat_config = configparser.ConfigParser()
         model.lat_config.read(tmp_latloc)
         os.remove(tmp_latloc)
 
-        model.nnodes    = model.network_sections["Node"]
+        model.nnodes = model.network_sections["Node"]
         model.nbranches = model.network_sections["Branch"]
         if "Boundary" in model.bndloc_sections:
-            model.nbounds   = model.bndloc_sections["Boundary"]
+            model.nbounds = model.bndloc_sections["Boundary"]
         else:
-            model.nbounds   = 0
+            model.nbounds = 0
         if "LateralDischarge" in model.lat_sections:
             model.nlaterals = model.lat_sections["LateralDischarge"]
         else:
-            model.nlaterals   = 0
+            model.nlaterals = 0
         logger.info("Number of Nodes     :" + str(model.nnodes))
         logger.info("Number of Branches  :" + str(model.nbranches))
         logger.info("Number of Boundaries:" + str(model.nbounds))
@@ -89,8 +137,9 @@ class Sobek3Reader:
         return model
 
     def file_2_dict(self, file_path):
-        dict=OrderedDict()
+        dict = OrderedDict()
         from osgeo import ogr
+
         ogr.UseExceptions()
         gml = ogr.Open(file_path)
         layer = gml.GetLayer()
@@ -101,10 +150,10 @@ class Sobek3Reader:
             fields.append(layer_definition.GetFieldDefn(i).GetName())
 
         for feature in layer:
-            f_data   = []
-            f_id     = feature.GetField(fields[0])
+            f_data = []
+            f_id = feature.GetField(fields[0])
             geometry = feature.GetGeometryRef()
-            points   = geometry.GetPoints()
+            points = geometry.GetPoints()
             f_data.append(points)
 
             if len(points) > 1:
