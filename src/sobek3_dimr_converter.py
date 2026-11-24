@@ -65,6 +65,7 @@ def s3_convert_dimr(path_s3, path_fm=None):
     print(f"dimr file exported at: {path_fm}")
 
 
-s3_convert_dimr(
-    r"c:\Users\luchtenb\projecten_local_files\HYRIDEM\dimr_config_sobek.xml"
-)
+if __name__ == "__main__":
+    s3_convert_dimr(
+        r"c:\Users\luchtenb\projecten_local_files\HYRIDEM\dimr_config_sobek.xml"
+    )
