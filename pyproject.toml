@@ -112,7 +112,6 @@ unit = { cmd = "pytest -m unit --cov=sobek-dhydro-converter --cov-report=term-mi
 integration = { cmd = "pytest -m integration", description = "Run integration tests" }
 e2e = { cmd = "pytest -m e2e", description = "Run end-to-end tests" }
 build-dist = { cmd = "python -m build", description = "Build sdist and wheel" }
-build-exe = { cmd = "scripts/build_exe.bat", description = "Build standalone executable via PyInstaller" }
 
 [tool.pixi.environments]
 default = { features = ["py312"], solve-group = "default" }
