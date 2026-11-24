@@ -17,7 +17,7 @@ dependencies = [
 ]
 
 [project.scripts]
-sobek-convert = "sobek_dhydro_converter.cli:main"
+sobek3-convert = "sobek_dhydro_converter.cli:main"
 
 [dependency-groups]
 dev = [
