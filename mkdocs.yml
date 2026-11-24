@@ -1,0 +1,61 @@
+site_name: sobek-converter documentation
+docs_dir: docs/mkdocs
+theme:
+  name: material
+  language: en
+  palette:
+    - scheme: default
+      toggle:
+        icon: material/lightbulb-outline
+        name: Switch to dark mode
+    - scheme: slate
+      toggle:
+        icon: material/lightbulb
+        name: Switch to light mode
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+plugins:
+  - search
+  - autorefs
+  - mkdocstrings:
+      default_handler: python
+      handlers:
+        python:
+          options:
+            show_root_toc_entry: false
+            show_source: true
+            show_signature_annotations: true
+            heading_level: 3
+
+markdown_extensions:
+  - admonition
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - toc:
+      permalink: true
+
+repo_url: https://github.com/Deltares/sobek-dhydro-converter
+repo_name: Deltares/sobek-dhydro-converter
+edit_uri: edit/main/docs/mkdocs/
+extra:
+  version:
+    provider: mike
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/Deltares/sobek-dhydro-converter
+      name: Source code
+copyright: Copyright &copy; Deltares
+
+nav:
+  - Home: index.md
+  - How-to:
+      - Use Pixi: how-to/use-pixi.md
+  - Testing:
+      - Integration tests: testing/integration-tests.md
+  - Change log: changelog.md

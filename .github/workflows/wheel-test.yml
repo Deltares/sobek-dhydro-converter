@@ -1,0 +1,57 @@
+name: wheel-test
+
+on:
+  push:
+  workflow_call:
+    inputs:
+      ref:
+        description: "Git ref (branch, tag, or SHA) to build and test"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  wheel-test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest]
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      - name: Set up pixi
+        uses: Deltares-research/github-actions/actions/python-setup/pixi@35542e0d629396ac64162d8a5df6110484009147
+        with:
+          version: v0.84.2
+          environments: dev
+          cache-write: ${{ github.event_name == 'push' && github.ref_name == 'main' }}
+
+      - name: Build wheel with pixi
+        run: pixi run -e dev build-dist
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install wheel in fresh venv and run unit tests
+        shell: bash
+        run: |
+          python -m venv test-venv
+          source test-venv/Scripts/activate
+
+          wheel=$(ls dist/*.whl)
+
+          # All runtime dependencies are declared in [project.dependencies],
+          # so installing the wheel alone pulls in everything the sobek-converter needs.
+          pip install "${wheel}"
+
+          pip install pytest pytest-cov
+          pytest -v -m unit --no-cov
