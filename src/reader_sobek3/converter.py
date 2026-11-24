@@ -1,4 +1,3 @@
-# coding: utf-8
 import os, sys, math, logging, time, re
 from datetime import datetime
 from osgeo import ogr

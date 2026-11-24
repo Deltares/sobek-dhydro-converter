@@ -1,4 +1,3 @@
-# coding: utf-8
 class Sobek3Model:
     """Sobek3 model"""
 

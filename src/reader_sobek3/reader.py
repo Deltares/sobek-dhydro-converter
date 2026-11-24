@@ -1,4 +1,3 @@
-# coding: utf-8
 import os, configparser, logging
 
 from osgeo import ogr
