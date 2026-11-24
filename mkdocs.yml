@@ -56,7 +56,6 @@ nav:
   - Home: index.md
   - How-to:
       - Use Pixi: how-to/use-pixi.md
-  - Examples:
   - Testing:
       - Integration tests: testing/integration-tests.md
   - Change log: changelog.md
