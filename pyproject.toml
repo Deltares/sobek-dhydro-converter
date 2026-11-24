@@ -1,6 +1,6 @@
 [project]
 name = "sobek-dhydro-converter"
-version = "0.0.0"
+version = "0.1.0"
 description = "A converter for Sobek DHydro files"
 authors = [
     { name = "Deltares", email = "info@deltares.nl" }
@@ -74,7 +74,7 @@ multi_line_output = 3
 name = "cz_conventional_commits"
 version_provider = "pep621"
 tag_format = "$version"
-changelog_file = "docs/mkdocs/change-log.md"
+changelog_file = "docs/changelog.md"
 update_changelog_on_bump = true
 version_files = []
 style = [
