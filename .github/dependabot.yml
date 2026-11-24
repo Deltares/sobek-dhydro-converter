@@ -1,6 +1,6 @@
 version: 2
 updates:
-  # Python dependencies (poetry.lock is handled by the pip ecosystem)
+  # Python dependencies (pixi.lock is handled by the pip ecosystem)
   - package-ecosystem: "pip"
     directory: "/"
     schedule:

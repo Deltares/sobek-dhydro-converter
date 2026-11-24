@@ -54,7 +54,7 @@ jobs:
           echo "Auditing $(wc -l < "${RUNNER_TEMP}/pip-audit-reqs.txt") pinned packages against the advisory DB"
           pipx run pip-audit --requirement "${RUNNER_TEMP}/pip-audit-reqs.txt" --desc
 
-      - name: Report advisories on the report-only python version
+      - name: Report dependency advisories
         if: steps.audit.outcome == 'failure'
         run: |
-          echo "::warning::pip-audit found advisories on python ${{ matrix.python-version }} (report-only, not failing the workflow)."
+          echo "::warning::pip-audit found advisories in the Python ${{ matrix.python-version }} (${{ matrix.environment }}) environment. Review the audit output; this job is report-only."
