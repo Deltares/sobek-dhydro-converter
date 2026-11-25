@@ -1,19 +1,23 @@
+import logging
+import os
+from datetime import datetime
+
 import __main__
-import os, sys, math, logging
-from netCDF4 import Dataset
-from collections import OrderedDict
-from datetime import *
+import netCDF4 as nc
 
 
 class UgridWriter:
     """Writer for FM files"""
+
     strLengthIds = 40
     strLengthLongNames = 80
 
     def __init__(self):
         return
 
-    def write(self, output_dir, networkdata, griddata, runid, converter_version):  # write ugrid file
+    def write(
+        self, output_dir, networkdata, griddata, runid, converter_version
+    ):  # write ugrid file
         logger = logging.getLogger('UgridWriter')
         logger.info('Writing Ugrid file ...')
         ncfile = self.create_netcdf(output_dir, runid, converter_version)
@@ -36,7 +40,7 @@ class UgridWriter:
         # File format:
         outformat = "NETCDF3_CLASSIC"  # "NETCDF4"
         # File where we going to write
-        ncfile = Dataset(output_file, 'w', format=outformat)
+        ncfile = nc.Dataset(output_file, 'w', format=outformat)
 
         # global attributes
         mainscript = os.path.basename(__main__.__file__)
@@ -44,12 +48,16 @@ class UgridWriter:
         ncfile.history = "Created on {0} by {1}".format(datetime.now(), mainscript)
         ncfile.institution = "Deltares"
         ncfile.references = "http://www.deltares.nl"
-        ncfile.source = "Python script converting a Sobek3 model into a D-Flow FM model, version " + str(
-            converter_version).strip()
+        ncfile.source = (
+            "Python script converting a Sobek3 model into a D-Flow FM model, version "
+            + str(converter_version).strip()
+        )
 
         # EPSG
         epsgcode = 28992
-        projected_coordinate_system = ncfile.createVariable("projected_coordinate_system", "i4", ())
+        projected_coordinate_system = ncfile.createVariable(
+            "projected_coordinate_system", "i4", ()
+        )
         if epsgcode == 28992:
             projected_coordinate_system.projection_name = 'Amersfoort / RD New'
             projected_coordinate_system.long_name = 'Grid mapping Amersfoort / RD New'
@@ -60,7 +68,9 @@ class UgridWriter:
             projected_coordinate_system.semi_major_axis = float(6377397.155)
             projected_coordinate_system.semi_minor_axis = float(6356752.314245)
             projected_coordinate_system.inverse_flattening = float(299.1528128)
-            projected_coordinate_system.scale_factor_at_projection_origin = float(0.9999079)
+            projected_coordinate_system.scale_factor_at_projection_origin = float(
+                0.9999079
+            )
             projected_coordinate_system.false_easting = float(155000)
             projected_coordinate_system.false_northing = float(463000)
             projected_coordinate_system.EPSG_code = 'EPSG:' + str(epsgcode)
@@ -131,12 +141,15 @@ class UgridWriter:
         ntw.edge_length = "network1d_edge_length"
         ntw.branch_order = "network1d_branch_order"
 
-        ntw_node_id = ncfile.createVariable("network1d_node_id", "c", (ntw.node_dimension, "strLengthIds"))
+        ntw_node_id = ncfile.createVariable(
+            "network1d_node_id", "c", (ntw.node_dimension, "strLengthIds")
+        )
         ntw_node_id.long_name = "ID of network nodes"
         ntw_node_id[:] = data["node_ids"]
 
-        ntw_node_longname = ncfile.createVariable("network1d_node_long_name", "c",
-                                                  (ntw.node_dimension, "strLengthLongNames"))
+        ntw_node_longname = ncfile.createVariable(
+            "network1d_node_long_name", "c", (ntw.node_dimension, "strLengthLongNames")
+        )
         ntw_node_longname.long_name = "Long name of network nodes"
         ntw_node_longname[:] = data["node_longnames"]
 
@@ -152,27 +165,38 @@ class UgridWriter:
         ntw_node_y.units = 'm'
         ntw_node_y[:] = data["node_y"]
 
-        ntw_branch_id_name = ncfile.createVariable("network1d_branch_id", "c", (ntw.edge_dimension, "strLengthIds"))
+        ntw_branch_id_name = ncfile.createVariable(
+            "network1d_branch_id", "c", (ntw.edge_dimension, "strLengthIds")
+        )
         ntw_branch_id_name.long_name = "ID of branch geometries"
         ntw_branch_id_name[:] = data["branch_names"]
 
-        ntw_branch_id_longname = ncfile.createVariable("network1d_branch_long_name", "c",
-                                                       (ntw.edge_dimension, "strLengthLongNames"))
+        ntw_branch_id_longname = ncfile.createVariable(
+            "network1d_branch_long_name",
+            "c",
+            (ntw.edge_dimension, "strLengthLongNames"),
+        )
         ntw_branch_id_longname.long_name = "Long name of branch geometries"
         ntw_branch_id_longname[:] = data["branch_longnames"]
 
-        ntw_branch_length = ncfile.createVariable("network1d_edge_length", "f8", ntw.edge_dimension)
+        ntw_branch_length = ncfile.createVariable(
+            "network1d_edge_length", "f8", ntw.edge_dimension
+        )
         ntw_branch_length.long_name = "Real length of branch geometries"
         ntw_branch_length.units = 'm'
         ntw_branch_length[:] = data["branch_length"]
 
-        ntw_branch_order = ncfile.createVariable("network1d_branch_order", "i4", ntw.edge_dimension)
+        ntw_branch_order = ncfile.createVariable(
+            "network1d_branch_order", "i4", ntw.edge_dimension
+        )
         ntw_branch_order.long_name = "Order of branches for interpolation"
         ntw_branch_order.mesh = "network1d"
         ntw_branch_order.location = "edge"
         ntw_branch_order[:] = data["branch_order"]
 
-        ntw_edge_node = ncfile.createVariable("network1d_edge_nodes", "i4", (ntw.edge_dimension, "Two"))
+        ntw_edge_node = ncfile.createVariable(
+            "network1d_edge_nodes", "i4", (ntw.edge_dimension, "Two")
+        )
         ntw_edge_node.cf_role = 'edge_node_connectivity'
         ntw_edge_node.long_name = 'Start and end nodes of network edges'
         ntw_edge_node.start_index = 1
@@ -184,16 +208,22 @@ class UgridWriter:
         ntw_geom.node_count = 'network1d_geom_node_count'
         ntw_geom.node_coordinates = 'network1d_geom_x network1d_geom_y'
 
-        ntw_geom_node_count = ncfile.createVariable("network1d_geom_node_count", "i4", ntw.edge_dimension)
+        ntw_geom_node_count = ncfile.createVariable(
+            "network1d_geom_node_count", "i4", ntw.edge_dimension
+        )
         ntw_geom_node_count.long_name = "Number of geometry nodes per branch"
         ntw_geom_node_count[:] = data["geom_node_count"]
 
-        ntw_geom_x = ncfile.createVariable("network1d_geom_x", "f8", "network1d_nGeometryNodes")
+        ntw_geom_x = ncfile.createVariable(
+            "network1d_geom_x", "f8", "network1d_nGeometryNodes"
+        )
         ntw_geom_x.standard_name = 'projection_x_coordinate'
         ntw_geom_x.units = 'm'
         ntw_geom_x.long_name = 'x-coordinate of branch geometry nodes'
 
-        ntw_geom_y = ncfile.createVariable("network1d_geom_y", "f8", "network1d_nGeometryNodes")
+        ntw_geom_y = ncfile.createVariable(
+            "network1d_geom_y", "f8", "network1d_nGeometryNodes"
+        )
         ntw_geom_y.standard_name = 'projection_y_coordinate'
         ntw_geom_y.units = 'm'
         ntw_geom_y.long_name = 'y-coordinate of branch geometry nodes'
@@ -218,37 +248,52 @@ class UgridWriter:
         mesh1d.node_long_name = "mesh1d_node_long_name"
         mesh1d.topology_dimension = 1
 
-        mesh1d_node_id = ncfile.createVariable("mesh1d_node_id", "c", (mesh1d.node_dimension, "strLengthIds"))
+        mesh1d_node_id = ncfile.createVariable(
+            "mesh1d_node_id", "c", (mesh1d.node_dimension, "strLengthIds")
+        )
         mesh1d_node_id.long_name = "ID of mesh nodes"
         mesh1d_node_id[:] = data["point_ids"]
 
-        mesh1d_node_longname = ncfile.createVariable("mesh1d_node_long_name", "c",
-                                                     (mesh1d.node_dimension, "strLengthLongNames"))
+        mesh1d_node_longname = ncfile.createVariable(
+            "mesh1d_node_long_name", "c", (mesh1d.node_dimension, "strLengthLongNames")
+        )
         mesh1d_node_longname.long_name = "Long name of mesh nodes"
         mesh1d_node_longname[:] = data["point_longnames"]
 
-        mesh1d_edge_node = ncfile.createVariable("mesh1d_edge_nodes", "i4", (mesh1d.edge_dimension, "Two"))
+        mesh1d_edge_node = ncfile.createVariable(
+            "mesh1d_edge_nodes", "i4", (mesh1d.edge_dimension, "Two")
+        )
         mesh1d_edge_node.cf_role = 'edge_node_connectivity'
         mesh1d_edge_node.long_name = 'Start and end nodes of mesh edges'
         mesh1d_edge_node.start_index = 1
         mesh1d_edge_node[:] = data["edge_point"]
 
-        mesh1d_point_branch = ncfile.createVariable("mesh1d_node_branch", "i4", mesh1d.node_dimension)
-        mesh1d_point_branch.long_name = "Index of branch on which mesh nodes are located"
+        mesh1d_point_branch = ncfile.createVariable(
+            "mesh1d_node_branch", "i4", mesh1d.node_dimension
+        )
+        mesh1d_point_branch.long_name = (
+            "Index of branch on which mesh nodes are located"
+        )
         mesh1d_point_branch.start_index = 1
         mesh1d_point_branch[:] = data["point_branch_id"]
 
-        mesh1d_point_offset = ncfile.createVariable("mesh1d_node_offset", "f8", mesh1d.node_dimension)
+        mesh1d_point_offset = ncfile.createVariable(
+            "mesh1d_node_offset", "f8", mesh1d.node_dimension
+        )
         mesh1d_point_offset.long_name = "Offset along branch of mesh nodes"
         mesh1d_point_offset.units = 'm'
         mesh1d_point_offset[:] = data["point_branch_offset"]
 
-        mesh1d_edge_branch = ncfile.createVariable("mesh1d_edge_branch", "i4", mesh1d.edge_dimension)
+        mesh1d_edge_branch = ncfile.createVariable(
+            "mesh1d_edge_branch", "i4", mesh1d.edge_dimension
+        )
         mesh1d_edge_branch.long_name = "Index of branch on which mesh edges are located"
         mesh1d_edge_branch.start_index = 1
         mesh1d_edge_branch[:] = data["edge_branch_id"]
 
-        mesh1d_edge_offset = ncfile.createVariable("mesh1d_edge_offset", "f8", mesh1d.edge_dimension)
+        mesh1d_edge_offset = ncfile.createVariable(
+            "mesh1d_edge_offset", "f8", mesh1d.edge_dimension
+        )
         mesh1d_edge_offset.long_name = "Offset along branch of mesh edges"
         mesh1d_edge_offset.units = 'm'
         mesh1d_edge_offset[:] = data["edge_branch_offset"]
@@ -298,14 +343,20 @@ class UgridWriter:
         mesh2d_xu[:] = data_2dmesh["edge_x"]
         mesh2d_yu[:] = data_2dmesh["edge_y"]
 
-        mesh2d_en = ncfile.createVariable("mesh2d_edge_nodes", "i4", (mesh2d.edge_dimension, "Two"))
+        mesh2d_en = ncfile.createVariable(
+            "mesh2d_edge_nodes", "i4", (mesh2d.edge_dimension, "Two")
+        )
         mesh2d_en.cf_role = 'edge_node_connectivity'
         mesh2d_en.long_name = 'Start and end nodes of mesh edges'
         mesh2d_en.start_index = 1
         mesh2d_en[:] = data_2dmesh["edge_node"]
 
-        mesh2d_fn = ncfile.createVariable("mesh2d_face_nodes", "i4",
-                                          (mesh2d.face_dimension, mesh2d.max_face_nodes_dimension), fill_value=0)
+        mesh2d_fn = ncfile.createVariable(
+            "mesh2d_face_nodes",
+            "i4",
+            (mesh2d.face_dimension, mesh2d.max_face_nodes_dimension),
+            fill_value=0,
+        )
         mesh2d_fn.cf_role = 'face_node_connectivity'
         mesh2d_fn.long_name = 'Vertex nodes of mesh faces'
         mesh2d_fn.start_index = 1
@@ -317,7 +368,9 @@ class UgridWriter:
         # mesh2d_edge_faces.start_index = 1
         # mesh2d_edge_faces[:] = data_2dmesh["edge_faces"]
 
-        mesh2d_face_x = ncfile.createVariable("mesh2d_face_x", "f8", mesh2d.face_dimension)
+        mesh2d_face_x = ncfile.createVariable(
+            "mesh2d_face_x", "f8", mesh2d.face_dimension
+        )
         mesh2d_face_x.units = "m"
         mesh2d_face_x.standard_name = "projection_x_coordinate"
         mesh2d_face_x.long_name = "Characteristic x-coordinate of mesh faces"
@@ -326,7 +379,9 @@ class UgridWriter:
         # mesh2d_face_x.bounds = "mesh2d_face_x_bnd"
         mesh2d_face_x[:] = data_2dmesh["face_x"]
 
-        mesh2d_face_y = ncfile.createVariable("mesh2d_face_y", "f8", mesh2d.face_dimension)
+        mesh2d_face_y = ncfile.createVariable(
+            "mesh2d_face_y", "f8", mesh2d.face_dimension
+        )
         mesh2d_face_y.units = "m"
         mesh2d_face_y.standard_name = "projection_y_coordinate"
         mesh2d_face_y.long_name = "Characteristic y-coordinate of mesh faces"

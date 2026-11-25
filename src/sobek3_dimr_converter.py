@@ -1,9 +1,10 @@
 from pathlib import Path
 
+
 def s3_convert_dimr(path_s3, path_fm=None):
     """
     Convert a SOBEK3 dimr file to a D-Flow FM compatible dimr_config.xml version.
-    
+
     Parameters
     ----------
     path_s3 : str or Path
@@ -31,29 +32,17 @@ def s3_convert_dimr(path_s3, path_fm=None):
         new_line = line
 
         replacements = {
-            'http://schemas.deltares.nl/dimr':
-                'http://schemas.deltares.nl/dimrConfig',
-
-            'http://schemas.deltares.nl/dimr http://content.oss.deltares.nl/schemas/dimr-1.2.xsd':
-                'http://schemas.deltares.nl/dimrConfig http://content.oss.deltares.nl/schemas/d_hydro-1.00.xsd',
-
-            '&lt;fileVersion&gt;1.2&lt;/fileVersion&gt;':
-                '&lt;fileVersion&gt;1.0&lt;/fileVersion&gt;',
-
-            '&lt;library&gt;cf_dll&lt;/library&gt;':
-                '&lt;library&gt;dflowfm&lt;/library&gt;',
-
-            '&lt;workingDir&gt;dflow1d&lt;/workingDir&gt;':
-                '&lt;workingDir&gt;dflowfm&lt;/workingDir&gt;',
-
+            'http://schemas.deltares.nl/dimr': 'http://schemas.deltares.nl/dimrConfig',
+            'http://schemas.deltares.nl/dimr http://content.oss.deltares.nl/schemas/dimr-1.2.xsd': 'http://schemas.deltares.nl/dimrConfig http://content.oss.deltares.nl/schemas/d_hydro-1.00.xsd',
+            '&lt;fileVersion&gt;1.2&lt;/fileVersion&gt;': '&lt;fileVersion&gt;1.0&lt;/fileVersion&gt;',
+            '&lt;library&gt;cf_dll&lt;/library&gt;': '&lt;library&gt;dflowfm&lt;/library&gt;',
+            '&lt;workingDir&gt;dflow1d&lt;/workingDir&gt;': '&lt;workingDir&gt;dflowfm&lt;/workingDir&gt;',
             '.md1d': '.mdu',
-
             'structure_crest_level': 'CrestLevel',
             'structure_crest_width': 'CrestWidth',
-
             'flow1d_to_rtc': 'flowfm_to_rtc',
             'rtc_to_flow1d': 'rtc_to_flowfm',
-            'structure_setpoint': 'capacity'
+            'structure_setpoint': 'capacity',
         }
 
         # Apply generic replacements
@@ -63,8 +52,9 @@ def s3_convert_dimr(path_s3, path_fm=None):
         # Special case: only when key is present
         if "structure_gate_lower_edge_level" in new_line:
             new_line = new_line.replace("weirs", "generalstructures")
-            new_line = new_line.replace("structure_gate_lower_edge_level",
-                                        "gateLowerEdgeLevel")
+            new_line = new_line.replace(
+                "structure_gate_lower_edge_level", "gateLowerEdgeLevel"
+            )
 
         dimr_fm.append(new_line)
 
@@ -73,5 +63,9 @@ def s3_convert_dimr(path_s3, path_fm=None):
         f.writelines(dimr_fm)
 
     print(f"dimr file exported at: {path_fm}")
-    
-s3_convert_dimr(r"c:\Users\luchtenb\projecten_local_files\HYRIDEM\dimr_config_sobek.xml")    
+
+
+if __name__ == "__main__":
+    s3_convert_dimr(
+        r"c:\Users\luchtenb\projecten_local_files\HYRIDEM\dimr_config_sobek.xml"
+    )
