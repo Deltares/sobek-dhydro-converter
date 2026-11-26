@@ -2,7 +2,7 @@ import argparse
 import logging
 from pathlib import Path
 
-from sobek_dhydro_converter.converter import sobek3_2_fm_converter
+from src.sobek_dhydro_converter.converter import sobek3_2_fm_converter
 
 
 def main():
