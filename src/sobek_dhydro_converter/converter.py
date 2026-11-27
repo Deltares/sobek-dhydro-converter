@@ -1,8 +1,8 @@
 import os
 
-from src.reader_sobek3.converter import Sobek32FMConverter
-from src.reader_sobek3.reader import Sobek3Reader
-from src.writer_dflowfm.fm_writer import FMWriter
+from sobek_dhydro_converter import Sobek32FMConverter
+from sobek_dhydro_converter import Sobek3Reader
+from sobek_dhydro_converter.writer_dflowfm.fm_writer import FMWriter
 
 
 def sobek3_2_fm_converter(input_file, output_dir, generate_2d_grid):

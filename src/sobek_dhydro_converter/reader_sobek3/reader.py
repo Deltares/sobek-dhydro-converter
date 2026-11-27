@@ -3,7 +3,7 @@ import logging
 import os
 from collections import OrderedDict
 
-from src.reader_sobek3.models import Sobek3Model
+from sobek_dhydro_converter import Sobek3Model
 
 
 class Sobek3Reader:

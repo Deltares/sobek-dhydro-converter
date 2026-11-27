@@ -3,8 +3,8 @@ import re
 import time
 from collections import OrderedDict
 
-from src.reader_sobek3.models import Sobek3Model
-from src.writer_dflowfm.models import FMModel
+from sobek_dhydro_converter.reader_sobek3.models import Sobek3Model
+from sobek_dhydro_converter.writer_dflowfm.models import FMModel
 
 
 class Sobek32FMConverter:

@@ -8,8 +8,8 @@ from pathlib import Path
 
 import numpy as np
 
-from src.writer_dflowfm.models import FMModel
-from src.writer_dflowfm.ugrid_writer import UgridWriter
+from sobek_dhydro_converter.writer_dflowfm.models import FMModel
+from sobek_dhydro_converter.writer_dflowfm.ugrid_writer import UgridWriter
 
 
 class FMWriter:
