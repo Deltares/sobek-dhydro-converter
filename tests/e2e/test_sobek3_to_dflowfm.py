@@ -45,7 +45,7 @@ class TestSobek3ToDflowfmConversion:
     @pytest.fixture
     def model_copy(self, tmp_path: Path, input_files_dir: Path) -> Path:
         model = tmp_path / "input"
-        shutil.copytree(input_files_dir / "e2e", model)
+        shutil.copytree(input_files_dir / "c01_excess_model", model)
         return model
 
     def test_sobek3_to_dflowfm_end_to_end(
@@ -53,7 +53,7 @@ class TestSobek3ToDflowfmConversion:
     ):
         output = tmp_path / "output"
         output.mkdir()
-        reference = input_files_dir.parent / "reference" / "e2e"
+        reference = input_files_dir.parent / "reference" / "c01_excess_model"
 
         sobek3_2_fm_converter(
             model_copy / "Flow1D.md1d", output, generate_2d_grid=False
@@ -80,7 +80,7 @@ class TestSobek3ToDflowfmConversion:
 
         assert_matches_reference(
             output,
-            input_files_dir.parent / "reference" / "e2e",
+            input_files_dir.parent / "reference" / "c01_excess_model",
             extra_files={"sobek3_to_dflowfm.log"},
         )
         assert "Finished" in (output / "sobek3_to_dflowfm.log").read_text()
