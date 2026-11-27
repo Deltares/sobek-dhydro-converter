@@ -1,7 +1,7 @@
 import os
 
-from sobek_dhydro_converter import Sobek32FMConverter
-from sobek_dhydro_converter import Sobek3Reader
+from sobek_dhydro_converter.reader_sobek3.converter import Sobek32FMConverter
+from sobek_dhydro_converter.reader_sobek3.reader import Sobek3Reader
 from sobek_dhydro_converter.writer_dflowfm.fm_writer import FMWriter
 
 
