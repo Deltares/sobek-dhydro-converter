@@ -25,6 +25,11 @@ def main():
         dest="output_dir",
         help="Directory where the resulting D-Flow FM model will be placed",
     )
+    parser.add_argument(
+        "--generate-2d-grid",
+        action="store_true",
+        help="Generate a 2D grid (disabled by default)",
+    )
     args = parser.parse_args()
     input_file = args.input_file.resolve()
     output_dir = args.output_dir.resolve()
@@ -43,7 +48,11 @@ def main():
     logging.getLogger().addHandler(console)
 
     logging.info("Converting from Sobek3 to D-Flow FM: %s", input_file.name)
-    sobek3_2_fm_converter(input_file, output_dir, generate_2d_grid=False)
+    sobek3_2_fm_converter(
+        input_file,
+        output_dir,
+        generate_2d_grid=args.generate_2d_grid
+    )
     logging.info("Finished")
 
 

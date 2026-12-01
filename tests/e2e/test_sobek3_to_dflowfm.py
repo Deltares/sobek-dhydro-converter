@@ -31,9 +31,10 @@ class TestSobek3ToDflowfmConversion:
 
         assert_matches_reference(output, reference)
 
-    def test_installed_cli_end_to_end(
+    def test_installed_cli_end_to_end_without_2d_grid(
         self, model_copy: Path, tmp_path: Path, input_files_dir: Path
     ):
+        """Test generate_2d_grid=False by omitting the --generate-2d-grid flag."""
         output = tmp_path / "output"
         executable = shutil.which("sobek3-convert", path=sysconfig.get_path("scripts"))
         assert executable, "sobek3-convert is not installed in the test environment"
