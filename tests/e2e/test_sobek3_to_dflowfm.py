@@ -7,37 +7,7 @@ from pathlib import Path
 import pytest
 
 from sobek_dhydro_converter.converter import sobek3_2_fm_converter
-
-
-def assert_matches_reference(output: Path, reference: Path, extra_files=()):
-    reference_files = {file.name for file in reference.iterdir() if file.is_file()}
-    assert reference_files
-    assert {file.name for file in output.iterdir() if file.is_file()} == (
-        reference_files | set(extra_files)
-    )
-
-    for name in sorted(reference_files):
-        actual = output / name
-        expected = reference / name
-        if actual.suffix == ".nc":
-            assert actual.is_file()
-        else:
-            actual_lines = actual.read_bytes().splitlines()
-            expected_lines = expected.read_bytes().splitlines()
-            if name == "Flow1D.mdu":
-                assert actual_lines[0].startswith(b"# Generated on ")
-                assert expected_lines[0].startswith(b"# Generated on ")
-                actual_lines[0] = expected_lines[0]
-            elif name == "dimr_config.xml":
-                actual_lines = [
-                    b"<creationDate>" if b"<creationDate>" in line else line
-                    for line in actual_lines
-                ]
-                expected_lines = [
-                    b"<creationDate>" if b"<creationDate>" in line else line
-                    for line in expected_lines
-                ]
-            assert actual_lines == expected_lines, name
+from tests.utils import assert_matches_reference
 
 
 @pytest.mark.e2e
