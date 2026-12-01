@@ -37,12 +37,12 @@ class TestSobek3ToDflowfmConversion:
         output = tmp_path / "output"
         executable = shutil.which("sobek3-convert", path=sysconfig.get_path("scripts"))
         assert executable, "sobek3-convert is not installed in the test environment"
-        env = os.environ.copy()
-        env.pop("PYTHONPATH", None)
+        # env = os.environ.copy()
+        # env.pop("PYTHONPATH", None)
         result = subprocess.run(
             [executable, "-i", str(model_copy / "Flow1D.md1d"), "-o", str(output)],
             cwd=tmp_path,
-            env=env,
+            # env=env,
             check=True,
             capture_output=True,
             text=True,
