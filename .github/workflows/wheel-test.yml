@@ -41,7 +41,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Install wheel in fresh venv and run unit and end-to-end tests
+      - name: Install wheel in fresh venv and run all tests
         shell: bash
         run: |
           python -m venv test-venv
@@ -54,4 +54,4 @@ jobs:
           pip install "${wheel}"
 
           pip install pytest pytest-cov
-          pytest -v -m unit --no-cov
+          pytest -v --no-cov
