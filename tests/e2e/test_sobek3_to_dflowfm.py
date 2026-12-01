@@ -39,7 +39,7 @@ class TestSobek3ToDflowfmConversion:
         assert executable, "sobek3-convert is not installed in the test environment"
         env = os.environ.copy()
         env.pop("PYTHONPATH", None)
-        subprocess.run(
+        result = subprocess.run(
             [executable, "-i", str(model_copy / "Flow1D.md1d"), "-o", str(output)],
             cwd=tmp_path,
             env=env,
@@ -47,10 +47,9 @@ class TestSobek3ToDflowfmConversion:
             capture_output=True,
             text=True,
         )
-
+        assert result.returncode == 0, result.stderr
         assert_matches_reference(
             output,
             input_files_dir.parent / "reference" / "c01_excess_model",
             extra_files={"sobek3_to_dflowfm.log"},
         )
-        assert "Finished" in (output / "sobek3_to_dflowfm.log").read_text()
