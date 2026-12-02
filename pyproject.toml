@@ -1,6 +1,6 @@
 [project]
 name = "sobek-dhydro-converter"
-version = "0.1.0"
+version = "0.2.0"
 description = "A converter for Sobek DHydro files"
 authors = [
     { name = "Deltares", email = "info@deltares.nl" }
@@ -51,7 +51,7 @@ docs = [
     "mkdocs-mermaid2-plugin  >=1.2.1",
     "jupyter-contrib-nbextensions  >=0.7.0",
     "mkdocs-panzoom-plugin",
-    "notebook<7.0",
+    "notebook<8.0",
 ]
 
 [build-system]
@@ -79,7 +79,7 @@ multi_line_output = 3
 name = "cz_conventional_commits"
 version_provider = "pep621"
 tag_format = "$version"
-changelog_file = "docs/changelog.md"
+changelog_file = "docs/mkdocs/changelog.md"
 update_changelog_on_bump = true
 version_files = []
 style = [
