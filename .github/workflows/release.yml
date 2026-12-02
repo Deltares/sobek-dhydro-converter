@@ -33,13 +33,13 @@ on:
         type: boolean
 
 jobs:
-#   wheel-test:
-#     uses: ./.github/workflows/wheel-test.yml
-#     with:
-#       ref: ${{ github.event.inputs.release_branch }}
+  wheel-test:
+    uses: ./.github/workflows/wheel-test.yml
+    with:
+      ref: ${{ github.event.inputs.release_branch }}
 
   release:
-#     needs: wheel-test
+    needs: wheel-test
     runs-on: windows-latest
     permissions:
       contents: write
@@ -51,7 +51,7 @@ jobs:
           ref: ${{ github.event.inputs.release_branch }}
 
       - name: Bump version, changelog, and GitHub release
-        uses: Deltares-research/github-actions/actions/release/github@2362f622737db2d19ef48f8bc972a1cb268166b5
+        uses: Deltares-research/github-actions/actions/release/github@2362f622737db2d19ef48f8bc972a1cb268166b5 # github-release/v1.2.1
         with:
           release-branch: ${{ github.event.inputs.release_branch }}
           increment: ${{ github.event.inputs.increment }}
