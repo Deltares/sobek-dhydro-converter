@@ -1,0 +1,36 @@
+[General]
+    fileVersion           = 1.01
+    fileType              = boundConds
+
+[forcing]
+    name                  = Node001
+    function              = constant
+    time-interpolation    = linear
+    quantity              = dischargebnd
+    unit                  = m³/s
+    0
+
+[forcing]
+    name                  = Node002
+    function              = constant
+    time-interpolation    = linear
+    quantity              = waterlevelbnd
+    unit                  = m
+    0
+
+[forcing]
+    name                  = Node001
+    function              = constant
+    time-interpolation    = linear
+    quantity              = water_temperature
+    unit                  = degrees C
+    15
+
+[forcing]
+    name                  = Node002
+    function              = constant
+    time-interpolation    = linear
+    quantity              = water_temperature
+    unit                  = degrees C
+    15
+

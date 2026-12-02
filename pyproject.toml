@@ -62,6 +62,9 @@ build-backend = "setuptools.build_meta"
 where = ["src"]
 include = ["sobek_dhydro_converter", "sobek_dhydro_converter.*"]
 
+[tool.setuptools.package-data]
+sobek_dhydro_converter = ["writer_dflowfm/resources/*"]
+
 [tool.black]
 profile = "flake8"
 line-length = 88

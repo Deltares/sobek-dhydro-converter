@@ -7,7 +7,6 @@ import pytest
 def src_dir() -> Path:
     return Path(__file__).resolve().parents[1] / "src"
 
-
 @pytest.fixture
 def input_files_dir() -> Path:
-    return Path("tests/data/input")
+    return Path(__file__).resolve().parent / "data" / "input"
