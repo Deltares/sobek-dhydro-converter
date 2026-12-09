@@ -2345,10 +2345,6 @@ class FMWriter:
                         stripped = line.strip()
                         lower = stripped.lower()
 
-                        # Skip unsupported SOBEK keyword
-                        if lower.startswith('floodplain2'):
-                            continue
-
                         # Mapping SOBEK -> D-Flow FM keywords
                         keyword_map = {
                             'sd_crest': 'leveeCrestLevel',
@@ -2357,6 +2353,7 @@ class FMWriter:
                             'sd_totalarea': 'leveeTotalArea',
                             'main': 'mainWidth',
                             'floodplain1': 'fp1Width',
+                            'floodplain2': 'fp2Width',
                         }
 
                         # Try exact keyword match
