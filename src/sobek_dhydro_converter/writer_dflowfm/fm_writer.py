@@ -1536,6 +1536,10 @@ class FMWriter:
                     ):
                         eqpos = line.find('=')
                         structype = line[eqpos + 1 :].strip()
+                        if structype.lower() == "riverweir":
+                            # to avoid warning in sobek3-convert logging and
+                            # to properly set the structype
+                            structype = "generalstructure"
                         if structype.lower() not in structureType:
                             logger.warning(
                                 '  In "'
@@ -1554,6 +1558,8 @@ class FMWriter:
                     )
 
                     # riverWeir -> GeneralStructure
+                    # this is still needed to update Structures.ini
+                    # even though above we already set the structype
                     line = re.sub(
                         'riverWeir', 'GeneralStructure', line, flags=re.IGNORECASE
                     )
