@@ -1,6 +1,8 @@
-@ echo off
+rem User input
+set "dimrset_folder=p:\d-hydro\dimrset\latest"
 
-call p:\h6\opt\delft3dfm\latest\x64\dimr\scripts\run_dimr.bat
+rem Execute the simulation
+call "%dimrset_folder%\x64\bin\run_dimr.bat" dimr_config.xml
 
-    rem To prevent the DOS box from disappearing immediately: remove the rem on the following line
+rem Keep the window open after execution
 pause
