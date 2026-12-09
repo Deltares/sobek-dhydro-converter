@@ -1553,6 +1553,11 @@ class FMWriter:
                         'bedLevel', 'shift ', line, flags=re.IGNORECASE
                     )
 
+                    # riverWeir -> GeneralStructure
+                    line = re.sub(
+                        'riverWeir', 'GeneralStructure', line, flags=re.IGNORECASE
+                    )
+
                     # nrStages -> numStages
                     line = re.sub('nrStages ', 'numStages', line, flags=re.IGNORECASE)
 
