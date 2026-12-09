@@ -1,5 +1,3 @@
-@echo off
-
 rem User input
 set "dimrset_folder=p:\d-hydro\dimrset\latest"
 
