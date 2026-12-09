@@ -1591,22 +1591,6 @@ class FMWriter:
                         'widthcenter', 'crestWidth ', line, flags=re.IGNORECASE
                     )
 
-                    startpos = line.lower().find('crestwidth')
-                    if startpos > -1:
-                        eqpos = line.find('=')
-                        crestwidth = float(line[eqpos + 1 :].strip())
-                        if structype in ['orifice', 'gate', 'generalstructure']:
-                            # Then add gateOpeningWidth
-                            outfilehandle.write(line)
-                            line = 'gateOpeningWidth'.rjust(startpos + 16, ' ')
-                            value = '{0:.3f}'.format(crestwidth)
-                            line = (
-                                line.ljust(eqpos, ' ')
-                                + " = "
-                                + value
-                                + "             # crestWidth is used as default value\n"
-                            )
-
                     # iniValveOpen -> valveOpeningHeight
                     line = re.sub(
                         'iniValveOpen      ',
