@@ -1536,10 +1536,6 @@ class FMWriter:
                     ):
                         eqpos = line.find('=')
                         structype = line[eqpos + 1 :].strip()
-                        if structype.lower() == "riverweir":
-                            # to avoid warning in sobek3-convert logging and
-                            # to properly set the structype
-                            structype = "weir"
                         if structype.lower() not in structureType:
                             logger.warning(
                                 '  In "'
@@ -1549,21 +1545,47 @@ class FMWriter:
                                 + '" is not supported in D-Flow FM'
                             )
 
-                    # Replace SOBEK keywords by D-Flow FM keywords
+                    # replace riverWeir with Weir
+                    if structype.lower() == "riverweir":
+                        # not needed to change the actual structtype because then it is
+                        # not possible anymore to check for it anymore. And no special
+                        # things are done for weirs in the rest of the code.
+                        rw_kw_drop = [
+                            "poscwcoef",
+                            "posslimlimit",
+                            "negslimlimit",
+                            "possfcount",
+                            "negsfcount",
+                            "possf",
+                            "negsf",
+                            "posred",
+                            "negred",
+                        ]
+                        logger.warning(
+                            "riverWeir is not supported by D-Flow FM, so these "
+                            "structures are converted to Weir instead. The "
+                            "negcwcoef is converted to corrCoeff and the other "
+                            "unsupported keywords were removed to avoid warning "
+                            f"messages in DIMR: {rw_kw_drop}"
+                        )
 
-                    # riverWeir -> GeneralStructure
-                    # this is still needed to update Structures.ini
-                    # even though above we already set the structype
-                    line = re.sub(
-                        'riverWeir', 'weir', line, flags=re.IGNORECASE
-                    )
-                    # TODO: first check if negcwcoef and poscwcoef are identical and raise error if not
-                    line = re.sub(
-                        'negcwcoef', 'corrCoeff', line, flags=re.IGNORECASE
-                    )
-                    line = re.sub(
-                        'poscwcoef', 'corrCoeff', line, flags=re.IGNORECASE
-                    )
+                        # riverWeir -> Weir
+                        line = re.sub(
+                            'riverWeir', 'weir', line, flags=re.IGNORECASE
+                        )
+                        # convert negcwcoef to corrCoeff
+                        line = re.sub(
+                            'negcwcoef', 'corrCoeff', line, flags=re.IGNORECASE
+                        )
+                        # remove unsupported keywords
+                        for kw in rw_kw_drop:
+                            if re.search(f'{kw} *=', line.lower()):
+                                # overwrite with empty because continue below only
+                                # continues the kw loop, not the line loop
+                                line = ""
+                                continue
+
+                    # Replace SOBEK keywords by D-Flow FM keywords
 
                     # nrStages -> numStages
                     line = re.sub('nrStages ', 'numStages', line, flags=re.IGNORECASE)
