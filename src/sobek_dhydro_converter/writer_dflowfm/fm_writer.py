@@ -1746,11 +1746,11 @@ class FMWriter:
                             + '              # "crestLevel+openLevel" is used as default value\n'
                         )
 
-                    # For orifice, gate and generalstructure:
+                    # For gate and generalstructure:
                     # Add gateHeight after crestlevel
                     # crestlevel appears on a lot of places; search for crestlevel at the start of a line
                     found = re.search('^ *crestlevel', line.lower())
-                    if found and structype in ['orifice', 'gate', 'generalstructure']:
+                    if found and structype in ['gate', 'generalstructure']:
                         # startpos is used for alignment
                         startpos = line.lower().find('crestlevel')
                         eqpos = line.find('=')
