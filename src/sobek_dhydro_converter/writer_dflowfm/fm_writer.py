@@ -1539,7 +1539,7 @@ class FMWriter:
                         if structype.lower() == "riverweir":
                             # to avoid warning in sobek3-convert logging and
                             # to properly set the structype
-                            structype = "generalstructure"
+                            structype = "weir"
                         if structype.lower() not in structureType:
                             logger.warning(
                                 '  In "'
@@ -1555,7 +1555,7 @@ class FMWriter:
                     # this is still needed to update Structures.ini
                     # even though above we already set the structype
                     line = re.sub(
-                        'riverWeir', 'Weir', line, flags=re.IGNORECASE
+                        'riverWeir', 'weir', line, flags=re.IGNORECASE
                     )
                     # TODO: first check if negcwcoef and poscwcoef are identical and raise error if not
                     line = re.sub(
