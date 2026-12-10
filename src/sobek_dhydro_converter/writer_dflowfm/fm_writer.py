@@ -1555,7 +1555,7 @@ class FMWriter:
                     # this is still needed to update Structures.ini
                     # even though above we already set the structype
                     line = re.sub(
-                        'riverWeir', 'GeneralStructure', line, flags=re.IGNORECASE
+                        'riverWeir', 'generalstructure', line, flags=re.IGNORECASE
                     )
 
                     # nrStages -> numStages
