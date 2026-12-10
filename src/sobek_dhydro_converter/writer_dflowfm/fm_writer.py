@@ -1580,10 +1580,8 @@ class FMWriter:
                         # remove unsupported keywords
                         for kw in rw_kw_drop:
                             if re.search(f'{kw} *=', line.lower()):
-                                # overwrite with empty because continue below only
-                                # continues the kw loop, not the line loop
+                                # overwrite line with empty sting to remove the keyword
                                 line = ""
-                                continue
 
                     # Replace SOBEK keywords by D-Flow FM keywords
 
