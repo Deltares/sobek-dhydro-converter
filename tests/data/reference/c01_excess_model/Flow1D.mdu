@@ -97,7 +97,7 @@ Pavini                            =                     # Average air pressure f
 [time]
 RefDate                           = 20160101           # Reference date (yyyymmdd)
 Tzone                             = 0.                  # Time zone assigned to input time series
-DtUser                            = 3600.000            # Time interval (s) for external forcing update
+DtUser                            = 600.000            # Time interval (s) for external forcing update
 DtNodal                           = 60.                 # Time interval (s) for updating nodal factors in astronomical boundary conditions
 DtMax                             = 600.                # Maximal computation timestep (s)
 Dtfacmax                          = 1.1                 # Max timestep increase factor ( )
