@@ -1490,8 +1490,8 @@ class FMWriter:
                         if majorVersion != -1 and minorVersion != -1:
                             if majorVersion < 2:
                                 # Minimum version number is 2.0
-                                majorVersion = 3
-                                minorVersion = 2
+                                majorVersion = 2
+                                minorVersion = 0
                             line = '{f1}fileVersion{f2}= {f3:d}.{f4:02d}\n'.format(
                                 f1=' ' * indent,
                                 f2=' ' * (startpos - indent - 11),
@@ -1550,12 +1550,6 @@ class FMWriter:
                             )
 
                     # Replace SOBEK keywords by D-Flow FM keywords
-
-                    # rename because structures.ini is now v3 instead of v2
-                    # bedLevel -> shift
-                    line = re.sub(
-                        'bedLevel', 'shift ', line, flags=re.IGNORECASE
-                    )
 
                     # riverWeir -> GeneralStructure
                     # this is still needed to update Structures.ini
