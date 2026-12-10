@@ -648,7 +648,7 @@ class FMWriter:
                             # Replace "-" by "" and "" by "-", instead of actually multiplying with -1 (which will ruin the format)
                             # Assumption: Q is always the second column: words[1]
                             separator = ' '
-                            words = line[defaultindent:].split(separator)
+                            words = line[defaultindent:].split()
                             words = list(filter(None, words))
                             if words[1][0] == '-':
                                 words[1] = words[1][1:]
@@ -659,7 +659,7 @@ class FMWriter:
                             line = line[:defaultindent] + separator.join(words)
                         if bctime_sec > simrefdate_sec:
                             separator = ' '
-                            words = line[defaultindent:].split(separator)
+                            words = line[defaultindent:].split()
                             words = list(filter(None, words))
                             if firstDataLine:
                                 # Additional first line to replace the extrapolation from Sobek
