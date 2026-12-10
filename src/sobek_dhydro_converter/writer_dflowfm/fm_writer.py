@@ -1555,7 +1555,14 @@ class FMWriter:
                     # this is still needed to update Structures.ini
                     # even though above we already set the structype
                     line = re.sub(
-                        'riverWeir', 'generalstructure', line, flags=re.IGNORECASE
+                        'riverWeir', 'Weir', line, flags=re.IGNORECASE
+                    )
+                    # TODO: first check if negcwcoef and poscwcoef are identical and raise error if not
+                    line = re.sub(
+                        'negcwcoef', 'corrCoeff', line, flags=re.IGNORECASE
+                    )
+                    line = re.sub(
+                        'poscwcoef', 'corrCoeff', line, flags=re.IGNORECASE
                     )
 
                     # nrStages -> numStages
