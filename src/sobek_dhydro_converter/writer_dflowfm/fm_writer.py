@@ -1675,6 +1675,30 @@ class FMWriter:
                         flags=re.IGNORECASE,
                     )
 
+                    # update generalstructures coefficients (dropping the underscore)
+                    # these keywords already have camelcasing so we also have it in the
+                    # converted structures file.
+                    gs_coeffs = [
+                        "pos_FreeGateFlowCoeff",
+                        "pos_DrownGateFlowCoeff",
+                        "pos_FreeWeirFlowCoeff",
+                        "pos_DrownWeirFlowCoeff",
+                        "pos_ContrCoefFreeGate",
+                        "neg_FreeGateFlowCoeff",
+                        "neg_DrownGateFlowCoeff",
+                        "neg_FreeWeirFlowCoeff",
+                        "neg_DrownWeirFlowCoeff",
+                        "neg_ContrCoefFreeGate",
+                    ]
+                    for kw in gs_coeffs:
+                        kw_new = kw.replace("_","")
+                        line = re.sub(
+                            kw,
+                            kw_new,
+                            line,
+                            flags=re.IGNORECASE,
+                        )
+
                     # dischargecoeff ...
                     if structype.lower() in ['universalweir']:
                         # -> dischargeCoeff
