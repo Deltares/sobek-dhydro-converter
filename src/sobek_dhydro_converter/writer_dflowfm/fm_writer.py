@@ -1444,6 +1444,18 @@ class FMWriter:
             'generalstructure',
             'compound',
         ]
+        rw_kw_drop = [
+            "poscwcoef",
+            "posslimlimit",
+            "negslimlimit",
+            "possfcount",
+            "negsfcount",
+            "possf",
+            "negsf",
+            "posred",
+            "negred",
+        ]
+        river_weir_count = 0
         fmType = {
             '1': 'Chezy',
             '4': 'Manning',
@@ -1536,7 +1548,9 @@ class FMWriter:
                     ):
                         eqpos = line.find('=')
                         structype = line[eqpos + 1 :].strip()
-                        if structype.lower() not in structureType:
+                        if structype.lower() == "riverweir":
+                            river_weir_count += 1
+                        elif structype.lower() not in structureType:
                             logger.warning(
                                 '  In "'
                                 + os.path.basename(source_file)
@@ -1544,6 +1558,22 @@ class FMWriter:
                                 + structype
                                 + '" is not supported in D-Flow FM'
                             )
+
+                    # Keep the original type to convert fields after the type line.
+                    if structype.lower() == "riverweir":
+                        # riverWeir -> Weir
+                        line = re.sub(
+                            'riverWeir', 'weir', line, flags=re.IGNORECASE
+                        )
+                        # convert negcwcoef to corrCoeff
+                        line = re.sub(
+                            'negcwcoef', 'corrCoeff', line, flags=re.IGNORECASE
+                        )
+                        # remove unsupported keywords
+                        for kw in rw_kw_drop:
+                            if re.search(f'{kw} *=', line.lower()):
+                                # overwrite line with empty sting to remove the keyword
+                                line = ""
 
                     # Replace SOBEK keywords by D-Flow FM keywords
 
@@ -2015,6 +2045,15 @@ class FMWriter:
                         + compoundStructures[aCompound]['structureIds']
                         + '\n'
                     )
+        if river_weir_count:
+            logger.warning(
+                'In "%s": converted %d riverWeir structure(s) to weir because '
+                'D-Flow FM does not support riverWeir. Renamed negcwcoef to '
+                'corrCoeff and removed unsupported keywords where present: %s',
+                os.path.basename(source_file),
+                river_weir_count,
+                ", ".join(rw_kw_drop),
+            )
         return True
 
     # Copy the crosssection location file, and update it
