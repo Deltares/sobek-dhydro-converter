@@ -147,7 +147,7 @@
 [Time]
     StartTime             = 2016-01-01 00:00:00 # yyyy-MM-dd HH:mm:ss
     StopTime              = 2016-12-31 00:00:00 # yyyy-MM-dd HH:mm:ss
-    TimeStep              = 3600.000            # in seconds
+    TimeStep              = 600.000            # in seconds
     OutTimeStepGridPoints = 3600.000            # in seconds
     OutTimeStepStructures = 3600.000            # in seconds
 
