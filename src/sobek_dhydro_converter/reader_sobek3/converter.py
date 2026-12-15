@@ -290,15 +290,7 @@ class Sobek32FMConverter:
         keyvalue["TStop"] = str(stopDateTime_sec - startDate_sec)
 
         # DtUser
-        # D-Flow FM defines the timestep itself. Set DtUser as big as possible
-        # "TimeStep" from SOBEK3 is too small
-        if "HISOutputTimeStep" in sobek3_model.md1d_config["Time1"]:
-            keyvalue["DtUser"] = sobek3_model.md1d_config["Time1"]["HISOutputTimeStep"]
-        else:
-            # Assume that the depriciated keyword OutTimeStepStructures is used
-            keyvalue["DtUser"] = sobek3_model.md1d_config["Time1"][
-                "OutTimeStepStructures"
-            ]
+        keyvalue["DtUser"] = sobek3_model.md1d_config["Time1"]["Timestep"]
 
         # HisInterval
         if "HISOutputTimeStep" in sobek3_model.md1d_config["Time1"]:
