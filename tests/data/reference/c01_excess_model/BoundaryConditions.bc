@@ -4,18 +4,23 @@
 
 [forcing]
     name                  = Node001
-    function              = constant
+    function              = timeseries
     time-interpolation    = linear
+    quantity              = time
+    unit                  = minutes since 2016-01-01 00:00:00
     quantity              = dischargebnd
     unit                  = m³/s
-    0
+    0 2.5
+    10.0 2.5
+    20.0 4.5
 
-[forcing]
+  [forcing]
     name                  = Node002
     function              = constant
     time-interpolation    = linear
     quantity              = waterlevelbnd
     unit                  = m
+    # Water level held constant since startup
     0
 
 [forcing]
