@@ -11,7 +11,7 @@
     quantity              = dischargebnd
     unit                  = m³/s
     0 2.5
-    10.0 2.5
+    15.0 2.5
     20.0 4.5
 
   [forcing]
@@ -37,4 +37,3 @@
     quantity              = water_temperature
     unit                  = degrees C
     15
-
