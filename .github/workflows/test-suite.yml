@@ -29,13 +29,13 @@ jobs:
         run: pixi run -e ${{ matrix.environment }} unit
 
       - name: Run end-to-end tests
-        run: pixi run -e ${{ matrix.environment }} e2e
+        run: pixi run -e ${{ matrix.environment }} e2e --cov=sobek_dhydro_converter --cov-append --cov-report=
 
       - name: Show coverage in the job summary
         shell: bash
         run: |
           {
-            echo "### Unit test coverage (${{ matrix.environment }})"
+            echo "### Test coverage, unit + e2e (${{ matrix.environment }})"
             echo
             pixi run -e ${{ matrix.environment }} coverage report --format=markdown
           } >> "$GITHUB_STEP_SUMMARY"
