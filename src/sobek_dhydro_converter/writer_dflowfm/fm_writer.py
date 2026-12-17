@@ -1440,6 +1440,18 @@ class FMWriter:
             'generalstructure',
             'compound',
         ]
+        rw_kw_drop = [
+            "poscwcoef",
+            "posslimlimit",
+            "negslimlimit",
+            "possfcount",
+            "negsfcount",
+            "possf",
+            "negsf",
+            "posred",
+            "negred",
+        ]
+        river_weir_count = 0
         fmType = {
             '1': 'Chezy',
             '4': 'Manning',
@@ -1485,9 +1497,9 @@ class FMWriter:
                     if section == 'General':
                         if majorVersion != -1 and minorVersion != -1:
                             if majorVersion < 2:
-                                # Minimum version number is 2.0
-                                majorVersion = 2
-                                minorVersion = 0
+                                # Minimum version number for recent DIMRsets is 3.0
+                                majorVersion = 3
+                                minorVersion = 2
                             line = '{f1}fileVersion{f2}= {f3:d}.{f4:02d}\n'.format(
                                 f1=' ' * indent,
                                 f2=' ' * (startpos - indent - 11),
@@ -1532,7 +1544,9 @@ class FMWriter:
                     ):
                         eqpos = line.find('=')
                         structype = line[eqpos + 1 :].strip()
-                        if structype.lower() not in structureType:
+                        if structype.lower() == "riverweir":
+                            river_weir_count += 1
+                        elif structype.lower() not in structureType:
                             logger.warning(
                                 '  In "'
                                 + os.path.basename(source_file)
@@ -1541,7 +1555,29 @@ class FMWriter:
                                 + '" is not supported in D-Flow FM'
                             )
 
+                    # Keep the original type to convert fields after the type line.
+                    if structype.lower() == "riverweir":
+                        # riverWeir -> Weir
+                        line = re.sub(
+                            'riverWeir', 'weir', line, flags=re.IGNORECASE
+                        )
+                        # convert negcwcoef to corrCoeff
+                        line = re.sub(
+                            'negcwcoef', 'corrCoeff', line, flags=re.IGNORECASE
+                        )
+                        # remove unsupported keywords
+                        for kw in rw_kw_drop:
+                            if re.search(f'{kw} *=', line.lower()):
+                                # overwrite line with empty sting to remove the keyword
+                                line = ""
+
                     # Replace SOBEK keywords by D-Flow FM keywords
+
+                    # rename because structures.ini is now v3 instead of v2
+                    # bedLevel -> shift
+                    line = re.sub(
+                        'bedLevel', 'shift ', line, flags=re.IGNORECASE
+                    )
 
                     # nrStages -> numStages
                     line = re.sub('nrStages ', 'numStages', line, flags=re.IGNORECASE)
@@ -1671,6 +1707,30 @@ class FMWriter:
                         flags=re.IGNORECASE,
                     )
 
+                    # update generalstructures coefficients (dropping the underscore)
+                    # these keywords already have camelcasing so we also have it in the
+                    # converted structures file.
+                    gs_coeffs = [
+                        "pos_FreeGateFlowCoeff",
+                        "pos_DrownGateFlowCoeff",
+                        "pos_FreeWeirFlowCoeff",
+                        "pos_DrownWeirFlowCoeff",
+                        "pos_ContrCoefFreeGate",
+                        "neg_FreeGateFlowCoeff",
+                        "neg_DrownGateFlowCoeff",
+                        "neg_FreeWeirFlowCoeff",
+                        "neg_DrownWeirFlowCoeff",
+                        "neg_ContrCoefFreeGate",
+                    ]
+                    for kw in gs_coeffs:
+                        kw_new = kw.replace("_","")
+                        line = re.sub(
+                            kw,
+                            kw_new,
+                            line,
+                            flags=re.IGNORECASE,
+                        )
+
                     # dischargecoeff ...
                     if structype.lower() in ['universalweir']:
                         # -> dischargeCoeff
@@ -1725,11 +1785,11 @@ class FMWriter:
                             + '              # "crestLevel+openLevel" is used as default value\n'
                         )
 
-                    # For orifice, gate and generalstructure:
+                    # For gate and generalstructure:
                     # Add gateHeight after crestlevel
                     # crestlevel appears on a lot of places; search for crestlevel at the start of a line
                     found = re.search('^ *crestlevel', line.lower())
-                    if found and structype in ['orifice', 'gate', 'generalstructure']:
+                    if found and structype in ['gate', 'generalstructure']:
                         # startpos is used for alignment
                         startpos = line.lower().find('crestlevel')
                         eqpos = line.find('=')
@@ -1981,6 +2041,15 @@ class FMWriter:
                         + compoundStructures[aCompound]['structureIds']
                         + '\n'
                     )
+        if river_weir_count:
+            logger.warning(
+                'In "%s": converted %d riverWeir structure(s) to weir because '
+                'D-Flow FM does not support riverWeir. Renamed negcwcoef to '
+                'corrCoeff and removed unsupported keywords where present: %s',
+                os.path.basename(source_file),
+                river_weir_count,
+                ", ".join(rw_kw_drop),
+            )
         return True
 
     # Copy the crosssection location file, and update it
