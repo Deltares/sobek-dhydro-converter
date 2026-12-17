@@ -29,7 +29,13 @@ jobs:
         run: pixi run -e ${{ matrix.environment }} unit
 
       - name: Run end-to-end tests
-        run: pixi run -e ${{ matrix.environment }} e2e
+        run: pixi run -e ${{ matrix.environment }} e2e --cov=sobek_dhydro_converter --cov-append --cov-report=
 
-      - name: Upload coverage reports to Codecov with GitHub Action
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5
+      - name: Show coverage in the job summary
+        shell: bash
+        run: |
+          {
+            echo "### Test coverage, unit + e2e (${{ matrix.environment }})"
+            echo
+            pixi run -e ${{ matrix.environment }} coverage report --format=markdown
+          } >> "$GITHUB_STEP_SUMMARY"
