@@ -459,8 +459,7 @@ class FMWriter:
                 section = " "
                 majorVersion = -1
                 minorVersion = -1
-                simrefdate_sec = 0
-                bctime_sec = 0
+                time_offset_minutes = None
                 defaultindent = 0
                 firstDataLine = False  # True when a new bc-block starts
                 prev_line = '\n'
@@ -472,8 +471,8 @@ class FMWriter:
                 for line in infilehandle:
                     #
                     # DateTime
-                    startpos = line.find('[')
-                    if startpos == 0:
+                    startpos = len(line) - len(line.lstrip())
+                    if line[startpos : startpos + 1] == '[':
                         # New section found
                         endpos = line.find(']')
                         section = line[startpos + 1 : endpos]
@@ -483,6 +482,7 @@ class FMWriter:
                             line = line[: startpos + 1] + "forcing" + line[endpos:]
                         majorVersion = -1
                         minorVersion = -1
+                        time_offset_minutes = None
                     #
                     # majorVersion
                     indent = line.find('majorVersion')
@@ -617,8 +617,23 @@ class FMWriter:
                             + line[startpos + 12 :]
                         )
 
+                    if section.lower() not in (
+                        "lateraldischarge",
+                        "boundary",
+                        "meteo",
+                        "general",
+                    ):
+                        if 'forcing' in prev_line:
+                            outfilehandle.seek(pos, os.SEEK_SET)
+                            outfilehandle.truncate(pos)
+                            prev_line = '\n'
+                        if prev_line != '\n':
+                            outfilehandle.write('\n')
+                            prev_line = '\n'
+                        continue
+
                     startpos = line.find('since')
-                    if startpos > -1:
+                    if startpos > -1 and line.partition('=')[0].strip().lower() == 'unit':
                         # Replace reference date/time by simulation start date (time = 00:00:00)
                         # Add the time difference to the times in the data lines (see below)
                         bctime = time.strptime(
@@ -630,10 +645,8 @@ class FMWriter:
                             "%Y%m%d %H:%M:%S",
                         )
                         simrefdate_sec = time.mktime(simrefdate)
-                        simstoptime_sec = time.mktime(simrefdate) + float(
-                            self.model.keyvalue.get("TStop")
-                        )
                         if bctime_sec > simrefdate_sec:
+                            time_offset_minutes = (bctime_sec - simrefdate_sec) / 60.0
                             line = (
                                 line[: startpos + 6]
                                 + time.strftime('%Y-%m-%d %H:%M:%S', simrefdate)
@@ -648,7 +661,7 @@ class FMWriter:
                             # Replace "-" by "" and "" by "-", instead of actually multiplying with -1 (which will ruin the format)
                             # Assumption: Q is always the second column: words[1]
                             separator = ' '
-                            words = line[defaultindent:].split(separator)
+                            words = line[defaultindent:].split()
                             words = list(filter(None, words))
                             if words[1][0] == '-':
                                 words[1] = words[1][1:]
@@ -657,23 +670,20 @@ class FMWriter:
                             if words[1] == "-0":
                                 words[1] = "0"
                             line = line[:defaultindent] + separator.join(words)
-                        if bctime_sec > simrefdate_sec:
+                        if time_offset_minutes is not None:
                             separator = ' '
-                            words = line[defaultindent:].split(separator)
+                            words = line[defaultindent:].split()
                             words = list(filter(None, words))
                             if firstDataLine:
                                 # Additional first line to replace the extrapolation from Sobek
-                                # When bctime_sec < simstoptime_sec, extrapolation is needed there too, but D-Flow FM can handle that, nothing to do
                                 line = (
                                     line[:defaultindent]
                                     + '0 '
                                     + separator.join(words[1:])
                                 )
-                                outfilehandle.write(line)
+                                outfilehandle.write(line + '\n')
                                 firstDataLine = False
-                            newtime = (bctime_sec - simrefdate_sec) / 60.0 + float(
-                                words[0]
-                            )
+                            newtime = time_offset_minutes + float(words[0])
                             line = (
                                 line[:defaultindent]
                                 + str(newtime)
@@ -681,24 +691,10 @@ class FMWriter:
                                 + separator.join(words[1:])
                             )
 
-                    if section.lower() in [
-                        "lateraldischarge",
-                        "boundary",
-                        "meteo",
-                        "general",
-                    ]:
-                        pos = outfilehandle.tell()
-                        line = line.rstrip() + '\n'
-                        outfilehandle.write(line)
-                        prev_line = line
-                    else:
-                        if 'forcing' in prev_line:
-                            outfilehandle.seek(pos, os.SEEK_SET)
-                            outfilehandle.truncate(pos)
-                            prev_line = '\n'
-                        if prev_line != '\n':
-                            outfilehandle.write('\n')
-                            prev_line = '\n'
+                    pos = outfilehandle.tell()
+                    line = line.rstrip() + '\n'
+                    outfilehandle.write(line)
+                    prev_line = line
 
         return True
 
