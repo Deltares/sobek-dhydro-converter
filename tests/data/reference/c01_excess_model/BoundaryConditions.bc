@@ -20,7 +20,6 @@
     time-interpolation    = linear
     quantity              = waterlevelbnd
     unit                  = m
-    # Water level held constant since startup
     0
 
 [forcing]
