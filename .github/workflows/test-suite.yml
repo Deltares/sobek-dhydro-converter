@@ -7,9 +7,6 @@ permissions:
 
 jobs:
   main-package:
-    permissions:
-      contents: read
-      id-token: write # OIDC authentication for the Codecov upload
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
@@ -36,7 +33,5 @@ jobs:
 
       - name: Upload coverage reports to Codecov with GitHub Action
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5
-        with:
-          use_oidc: true
-          files: coverage.xml
-          fail_ci_if_error: true
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
