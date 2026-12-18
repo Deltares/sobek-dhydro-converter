@@ -4,6 +4,7 @@ import re
 import shutil
 import time
 from collections import defaultdict
+from datetime import datetime
 from pathlib import Path
 
 import numpy as np
@@ -449,38 +450,59 @@ class FMWriter:
 
         return True
 
-    # Copy a boundary condition file, updating the version number and some keywords
-    # D-FlowFM does not support extrapolation in time. An additional data line is added when needed
     def copy_and_update_boundaryconditions(self, source_file, target_file):
+        """Convert boundary conditions, extending time series with constant endpoints."""
         logger = logging.getLogger('FMWriter')
         logger.info('BoundaryConditions file ...')
+        seconds_per_unit = {'seconds': 1, 'minutes': 60, 'hours': 3600, 'days': 86400}
+        output_sections = {"lateraldischarge", "boundary", "meteo", "general"}
+
         with open(source_file, "r") as infilehandle:
             with open(target_file, "w") as outfilehandle:
                 section = " "
                 majorVersion = -1
                 minorVersion = -1
-                simrefdate_sec = 0
-                bctime_sec = 0
+                time_bounds = None
+                output_time_bounds = None
+                time_shift = 0.0
+                last_time = None
+                last_row_values = ''
+                trailing_lines = []
                 defaultindent = 0
-                firstDataLine = False  # True when a new bc-block starts
                 prev_line = '\n'
-                # Used to add an additional data line to cover the extrapolation at the start of the time interval
-                # Will be set to False when this line has been added
                 bcname = ' '
                 bcfunction = ' '
+                multiplier = 1.0
                 pos = 0
+
+                def write_endpoint(timestamp, row_values):
+                    if timestamp.is_integer():
+                        timestamp = int(timestamp)
+                    outfilehandle.write(f'{timestamp}{row_values}\n')
+
+                def finish_timeseries():
+                    if last_time is not None and last_time < time_bounds[1]:
+                        write_endpoint(output_time_bounds[1], last_row_values)
+                    outfilehandle.writelines(trailing_lines)
+                    trailing_lines.clear()
+
                 for line in infilehandle:
-                    #
-                    # DateTime
-                    startpos = line.find('[')
-                    if startpos == 0:
+                    header = re.match(r'\s*\[([^]]+)\]', line)
+                    if header:
+                        finish_timeseries()
+                        time_bounds = None
+                        time_shift = 0.0
+                        last_time = None
+                        bcfunction = ' '
+                        multiplier = 1.0
                         # New section found
-                        endpos = line.find(']')
-                        section = line[startpos + 1 : endpos]
+                        section = header[1]
                         if section.lower() == "lateraldischarge":
                             # Rename to forcing
                             # leave parameter section to "LateralDischarge"; needed at quantity
-                            line = line[: startpos + 1] + "forcing" + line[endpos:]
+                            line = (
+                                line[: header.start(1)] + "forcing" + line[header.end(1) :]
+                            )
                         majorVersion = -1
                         minorVersion = -1
                     #
@@ -513,21 +535,18 @@ class FMWriter:
 
                     #
                     # Name, store it for later use
-                    startpos = line.find('name')
-                    if startpos > -1:
-                        defaultindent = startpos
-                        firstDataLine = True
-                        eqpos = line.find('=')
-                        bcname = line[eqpos + 1 :].strip()
+                    key, _, value = line.partition('=')
+                    key = key.strip().lower()
+                    if key == 'name':
+                        defaultindent = len(line) - len(line.lstrip())
+                        bcname = value.split('#', 1)[0].strip()
                         if bcname == 'model_wide':
                             section = ''
                         multiplier = 1.0
                     #
                     # function, store it for later use
-                    startpos = line.find('function')
-                    if startpos > -1:
-                        eqpos = line.find('=')
-                        bcfunction = line[eqpos + 1 :].strip()
+                    if key == 'function':
+                        bcfunction = value.split('#', 1)[0].strip().lower()
                         if bcfunction == 'qhtable':
                             #
                             # Search bcname in node_ids
@@ -617,31 +636,50 @@ class FMWriter:
                             + line[startpos + 12 :]
                         )
 
-                    startpos = line.find('since')
-                    if startpos > -1:
-                        # Replace reference date/time by simulation start date (time = 00:00:00)
-                        # Add the time difference to the times in the data lines (see below)
-                        bctime = time.strptime(
-                            line[startpos + 6 : -1], "%Y-%m-%d %H:%M:%S"
+                    time_unit = re.match(
+                        r'\s*unit\s*=\s*(\w+)\s+since\s+([^#\r\n]+)',
+                        line,
+                        re.IGNORECASE,
+                    )
+                    if (
+                        time_unit
+                        and bcfunction == 'timeseries'
+                        and section.lower() in output_sections
+                    ):
+                        unit = time_unit[1].lower().rstrip('s') + 's'
+                        if unit not in seconds_per_unit:
+                            raise ValueError(
+                                f'Unsupported boundary time unit: {time_unit[1]}'
+                            )
+                        scale = seconds_per_unit[unit]
+                        bctime = datetime.strptime(
+                            time_unit[2].strip(), "%Y-%m-%d %H:%M:%S"
                         )
-                        bctime_sec = time.mktime(bctime)
-                        simrefdate = time.strptime(
-                            self.model.keyvalue.get("RefDate") + " 00:00:00",
-                            "%Y%m%d %H:%M:%S",
+                        simrefdate = datetime.strptime(
+                            self.model.keyvalue["RefDate"], "%Y%m%d"
                         )
-                        simrefdate_sec = time.mktime(simrefdate)
-                        simstoptime_sec = time.mktime(simrefdate) + float(
-                            self.model.keyvalue.get("TStop")
+                        offset = (bctime - simrefdate).total_seconds()
+                        sim_start = float(self.model.keyvalue.get("TStart", 0))
+                        sim_stop = float(self.model.keyvalue["TStop"])
+                        time_bounds = (
+                            (sim_start - offset) / scale,
+                            (sim_stop - offset) / scale,
                         )
-                        if bctime_sec > simrefdate_sec:
+                        # Compare in the source time frame, but write in the output one.
+                        output_time_bounds = time_bounds
+                        if offset > 0:
+                            time_shift = offset / scale
+                            output_time_bounds = (sim_start / scale, sim_stop / scale)
+                            date_end = time_unit.start(2) + len(time_unit[2].rstrip())
                             line = (
-                                line[: startpos + 6]
-                                + time.strftime('%Y-%m-%d %H:%M:%S', simrefdate)
-                                + line[-1:]
+                                line[: time_unit.start(2)]
+                                + simrefdate.strftime('%Y-%m-%d %H:%M:%S')
+                                + line[date_end:]
                             )
 
                     # Data lines
-                    match = re.search(r"^ *[0-9]", line)
+                    row_pattern = r'\s*[+-]?(?:\d|\.\d)' if time_bounds else r'^ *[0-9]'
+                    match = re.match(row_pattern, line)
                     if match:
                         if multiplier < 0.0:
                             #
@@ -657,36 +695,27 @@ class FMWriter:
                             if words[1] == "-0":
                                 words[1] = "0"
                             line = line[:defaultindent] + separator.join(words)
-                        if bctime_sec > simrefdate_sec:
-                            separator = ' '
-                            words = line[defaultindent:].split(separator)
-                            words = list(filter(None, words))
-                            if firstDataLine:
-                                # Additional first line to replace the extrapolation from Sobek
-                                # When bctime_sec < simstoptime_sec, extrapolation is needed there too, but D-Flow FM can handle that, nothing to do
-                                line = (
-                                    line[:defaultindent]
-                                    + '0 '
-                                    + separator.join(words[1:])
+                        if time_bounds is not None:
+                            row = re.match(r'(\s*)(\S+)([ \t]+\S[^\r\n]*)', line)
+                            if row is None:
+                                raise ValueError(
+                                    f'Invalid boundary time series row: {line.rstrip()}'
                                 )
-                                outfilehandle.write(line)
-                                firstDataLine = False
-                            newtime = (bctime_sec - simrefdate_sec) / 60.0 + float(
-                                words[0]
-                            )
-                            line = (
-                                line[:defaultindent]
-                                + str(newtime)
-                                + ' '
-                                + separator.join(words[1:])
-                            )
+                            timestamp = float(row[2])
+                            if last_time is None and time_bounds[0] < timestamp:
+                                write_endpoint(output_time_bounds[0], row[3].rstrip())
+                            last_time = timestamp
+                            last_row_values = row[3].rstrip()
+                            outfilehandle.writelines(trailing_lines)
+                            trailing_lines.clear()
+                            if time_shift:
+                                line = f'{row[1]}{timestamp + time_shift}{row[3]}\n'
+                    elif last_time is not None:
+                        # Keep trailing separators after the appended endpoint.
+                        trailing_lines.append(line.rstrip() + '\n')
+                        continue
 
-                    if section.lower() in [
-                        "lateraldischarge",
-                        "boundary",
-                        "meteo",
-                        "general",
-                    ]:
+                    if section.lower() in output_sections:
                         pos = outfilehandle.tell()
                         line = line.rstrip() + '\n'
                         outfilehandle.write(line)
@@ -699,6 +728,8 @@ class FMWriter:
                         if prev_line != '\n':
                             outfilehandle.write('\n')
                             prev_line = '\n'
+
+                finish_timeseries()
 
         return True
 

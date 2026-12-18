@@ -5,19 +5,25 @@
 
 [Boundary]
     name                  = Node001             
-    function              = constant            
+    function              = timeseries
     time-interpolation    = linear-extrapolate  
+    quantity              = time
+    unit                  = minutes since 2016-01-01 00:00:00
     quantity              = water_discharge     
     unit                  = m³/s                
-    0 
+    1440 0
+    524160 0.1
 
 [Boundary]
     name                  = Node002             
-    function              = constant            
+    function              = timeseries
     time-interpolation    = linear-extrapolate  
+    quantity              = time
+    unit                  = hours since 2016-01-02 00:00:00
     quantity              = water_level         
     unit                  = m                   
-    0 
+    24 0
+    8712 0.2
 
 [Boundary]
     name                  = Node001             
@@ -34,7 +40,6 @@
     quantity              = water_temperature   
     unit                  = degrees C           
     15 
-
 [Boundary]
     name                  = model_wide          
     function              = timeseries          
@@ -84,4 +89,3 @@
     quantity              = cloudiness          
     unit                  = percentage          
     482400 0 
-
