@@ -32,6 +32,9 @@ def main():
     )
     args = parser.parse_args()
     input_file = args.input_file.resolve()
+    if not input_file.is_file():
+        parser.error(f"expected an existing input file: {args.input_file}")
+
     output_dir = args.output_dir.resolve()
     output_dir.mkdir(exist_ok=True, parents=True)
 
